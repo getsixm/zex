@@ -1,0 +1,51 @@
+-- The names above the heads, in the game of this player. SixM draws them; here we only say what changed.
+--
+-- The functions of SixM, all in this place. names = false: a player without a text has no name, so the
+-- name of an account is never shown while characters or numbers are.
+local Engine = {
+  ready = type(SixM) == 'table' and SixM.SetNameTags ~= nil and SixM.SetNameTag ~= nil,
+  on = function(s) SixM.SetNameTags({ distance = s.distance, max = s.max, names = s.show == 'name' }) end,
+  off = function() SixM.SetNameTags(false) end,
+  one = function(id, text) SixM.SetNameTag(id, text) end,   -- nil: no text any more
+}
+local KEY = 'nametags'   -- what this player chose, kept between two sessions
+
+local settings           -- nil: the module is off
+local labels = {}        -- player → text
+local shown = false
+
+local function show()
+  shown = true
+  Engine.on(settings)
+  for id, text in pairs(labels) do Engine.one(id, text) end
+end
+-- Both: a text given to one player stays on the screen even when the names of all are off.
+local function hide()
+  shown = false
+  Engine.off()
+  for id in pairs(labels) do Engine.one(id, nil) end
+end
+
+RegisterNetEvent('zex:settings', function(s)
+  local new = s.nametags
+  if not new then return end
+  if not Engine.ready then
+    return print('^3zexframework: this version of SixM has no names above the heads. Update SixM, or write nametags = false in Config.Modules.^7')
+  end
+  settings = new
+  for _, p in ipairs(new.list) do labels[p.id] = p.text end
+  if GetResourceKvpString(KEY) ~= 'off' then show() end
+end)
+
+RegisterNetEvent('zex:nametag', function(id, text)
+  if not settings then return end
+  labels[id] = text or nil
+  if shown then Engine.one(id, labels[id]) end
+end)
+
+RegisterNetEvent('zex:nametags', function()
+  if not settings then return end
+  if shown then hide() else show() end
+  SetResourceKvp(KEY, shown and 'on' or 'off')
+  ZEX.Notify(ZEX.Text(shown and 'nametags_on' or 'nametags_off'))
+end)

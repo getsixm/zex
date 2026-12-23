@@ -1,0 +1,7 @@
+*.log
+.env
+server.cfg
+secrets.cfg
+*.dpapi
+*.sig
+*.bak
