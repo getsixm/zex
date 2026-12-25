@@ -48,6 +48,7 @@ end
 local function put(inv, slot, content)
   local rev = S.Change(inv.unit)
   if content then content.rev = rev end
+  if content and inv.temporary then content.since = GetGameTimer() end
   inv.slots[slot], inv.emptied[slot] = content, not content and rev or nil
   if content and content.data and content.data.bag then
     local bag = I.all['bag:' .. content.data.bag]
@@ -58,7 +59,7 @@ end
 
 -- The slots of this inventory that changed since the last writing.
 local function queries(inv, l)
-  if inv.kind == 'ground' then return end
+  if inv.kind == 'ground' or inv.temporary then return end
   local written = inv.unit.written
   local function line(slot, rev, item, n, data)
     l[#l + 1] = { [[INSERT INTO zex_inventory (owner, slot, item, count, data, rev) VALUES (?, ?, ?, ?, ?, ?)
@@ -144,6 +145,9 @@ end
 local function forbidden(inv, name, n, data, from, minus)
   local d = def(name)
   if inv.kind == 'ground' then return nil end
+  local own = inv.temporary   -- what this stash does not take, or does not give back
+  if own and from ~= inv and (own.put == false or own.refused[name] or d and d.bag or data and data.bag) then return 'refused' end
+  if from and from ~= inv and from.temporary and from.temporary.take == false then return 'refused' end
   if inv.kind == 'bag' and (d and d.bag or data and data.bag) then return 'bag' end
   if inv.kind == 'player' and from ~= inv and I.IsCash(name) and I.Held(inv, name) + n > Config.MaxMoney then return 'limit' end
   local c = carrier(inv)
@@ -316,7 +320,7 @@ function I.Move(a, pa, b, pb, n)
     put(a, pa, { item = d.item, count = d.count, data = d.data })
     put(b, pb, { item = item, count = c.count, data = data })
   end
-  if a.kind ~= 'ground' and b.kind ~= 'ground' then S.Link(a.unit, b.unit) end
+  if a.kind ~= 'ground' and b.kind ~= 'ground' and not a.temporary and not b.temporary then S.Link(a.unit, b.unit) end
   if a ~= b then
     I.Pass(a, item, -n, b) I.Pass(b, item, n, a)
     if back then I.Pass(a, back, backCount, b) I.Pass(b, back, -backCount, a) end

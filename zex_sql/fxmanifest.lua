@@ -5,7 +5,7 @@ game 'gta6'
 lua54 'yes'
 
 name 'zex_sql'
-description 'Database for SixM: the same calls as oxmysql'
+description 'Database for ZexM: the same calls as oxmysql'
 version '1.1.0'
 
 -- The scripts that ask for "oxmysql" (dependency, ensure, exports, @oxmysql/lib/MySQL.lua) come here.

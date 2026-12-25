@@ -3,7 +3,7 @@ if ZEX.Mistakes() > 0 then
   print(('^3%d setting(s) to fix (lines above). ZEX runs anyway.^7'):format(ZEX.Mistakes()))
 end
 
--- config.cfg sets the world and SixM, config.lua sets the roleplay. They meet in two places: ZEX says
+-- config.cfg sets the world and ZexM, config.lua sets the roleplay. They meet in two places: ZEX says
 -- it, and never changes config.cfg. (6m_apparition and 6m_mort_par_le_serveur are names of SixM.)
 if ZEX.Module('spawn') and GetConvar('6m_apparition', '') ~= '' then
   print('^3config.cfg: 6m_apparition is not used here, ZEX places the player (config.lua, Config.Start). Keep only one of them.^7')
@@ -41,9 +41,18 @@ local REPLACED = {
   ['6m-base'] = 'zexframework', zex_core = 'zexframework', zex = 'zexframework', zex_mysql = 'zex_sql',
   zex_personnage = 'zex_character', zex_mort = 'zex_death', zex_notif = 'zex_notify',
 }
+-- A real folder: this list never has a name that a resource only answers to (provide).
+local function installed(name)
+  for i = 0, GetNumResources() - 1 do
+    if GetResourceByFindIndex(i) == name then return true end
+  end
+  return false
+end
 local function warn(resource)
   local by = REPLACED[resource]
-  if by then print(('^3the resource %s is replaced by %s: remove it from server.cfg^7'):format(resource, by)) end
+  if by and installed(resource) then
+    print(('^3the resource %s is replaced by %s: remove it from server.cfg^7'):format(resource, by))
+  end
 end
 AddEventHandler('onResourceStart', warn)
 for resource in pairs(REPLACED) do

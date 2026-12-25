@@ -137,11 +137,12 @@ end
 -- What the games of the players show. The rest (commands, refusals, names of items) stays here: the
 -- server writes it.
 local SHOWN = {
-  zexframework = { 'money_', 'decimal', 'death_', 'god_', 'noclip_', 'no_waypoint', 'no_ground', 'unknown_vehicle', 'vehicle_', 'no_vehicle', 'nametags_' },
+  zexframework = { 'money_', 'decimal', 'death_', 'god_', 'noclip_', 'no_waypoint', 'no_ground', 'unknown_vehicle', 'vehicle_', 'no_vehicle', 'nametags_', 'elevator_', 'door_', 'garage_' },
   zex_actions = { '' },
-  zex_character = { 'arrival_no_answer' },   -- the rest comes with the character
+  -- the rest comes with the character; these clothes are named in the inventory too
+  zex_character = { 'arrival_no_answer', 'hat', 'glasses', 'mask', 'necklace', 'top', 'vest', 'backpack', 'gloves', 'watch', 'ring', 'pants', 'socks', 'shoes' },
   zex_fuel = { '' },
-  zex_inventory = { 'window_', 'verb_', 'why_', 'key_window', 'key_quick', 'not_now', 'hands_tied', 'open_trunk', 'take_back', 'search', 'using', 'note_empty', 'in_hand', 'away_' },
+  zex_inventory = { 'window_', 'verb_', 'why_', 'key_window', 'key_quick', 'not_now', 'hands_tied', 'open_trunk', 'take_back', 'search', 'using', 'note_empty', 'in_hand', 'put_first', 'away_', 'vest_on_' },
 }
 local shown = {}
 for script, starts in pairs(SHOWN) do

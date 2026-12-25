@@ -98,7 +98,7 @@ action('bans.remove', { { 'ban', 'whole' }, { 'author', 'author' } }, function(d
   return { ban = r.id, license = r.license }
 end)
 
--- By a part of the SixM name, of the name of the character or of the license; or everybody of a rank.
+-- By a part of the ZexM name, of the name of the character or of the license; or everybody of a rank.
 action('players.find', { { 'query', 'query', true }, { 'group', 'word', true }, PAGE[1], PAGE[2] }, function(d)
   if not d.query and not d.group then return nil, 'field', { field = 'query' } end
   if d.group and not R.Exists(d.group) then return nil, 'group' end
@@ -177,6 +177,43 @@ action('jobs.list', {}, function()
   table.sort(all, function(a, b) return a.name < b.name end)
   return { jobs = all }
 end)
+
+-- The same answers, for the panel of ZexM: it asks through RegisterPanelFramework (see B.Announce).
+local function shown(a)
+  if not a then return nil end
+  local c = a.character and { { id = a.character, name = a.identity and (a.identity.firstname .. ' ' .. a.identity.lastname) or a.name, job = a.job or nil } } or {}
+  return { license = a.license, name = a.name, online = a.online, lastSeen = a.lastSeen, group = a.group, groupLocked = a.groupLocked, characters = c }
+end
+local function ask(name, d)
+  if not Database.ready then return nil, 'database' end
+  return actions[name].f(d)
+end
+ZEX.PanelAnswers = {
+  -- Without a word or a rank: everybody who came, the last one first.
+  find = function(query, offset, limit, group)
+    query = read.query(query)
+    local r, why = ask('players.find', { query = query or not group and 'license:' or nil, group = group, offset = offset, limit = limit })
+    if not r then error('players.find: ' .. tostring(why), 0) end
+    for i, a in ipairs(r.players) do r.players[i] = shown(a) end
+    return r
+  end,
+  get = function(license)
+    local a, why = ask('players.get', { license = license })
+    if not a and why ~= 'account' then error('players.get: ' .. tostring(why), 0) end
+    return shown(a)
+  end,
+  groups = function() return ask('groups.list', {}).groups end,
+  setGroup = function(license, group, by)
+    local a, why = ask('players.setgroup', { license = license, group = group, author = by })
+    return a and true or false, why
+  end,
+  jobs = ZEX.Module('jobs') and function() return ask('jobs.list', {}).jobs end or nil,
+  setJob = ZEX.Module('jobs') and function(license, _, job, grade, by)
+    local a, why = ask('players.setjob', { license = license, job = job, grade = grade, author = by })
+    return a and true or false, why
+  end or nil,
+}
+
 
 -- The door ------------------------------------------------------------------------------------------
 

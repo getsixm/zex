@@ -102,6 +102,6 @@ local function command(has)
     if args.player ~= src then ZEX.Notify(args.player, T(has and 'license_you_have' or 'license_you_lost', label), 'info') end
   end
 end
-local PARAMETERS = { { name = 'player', type = 'player', act = true, hint = 'player' }, { name = 'license', type = 'word', hint = 'kind' } }
+local PARAMETERS = { { name = 'player', type = 'player', act = 'any', hint = 'player' }, { name = 'license', type = 'word', hint = 'kind' } }
 add('givelicense', command(true), PARAMETERS)
 add('removelicense', command(false), PARAMETERS)

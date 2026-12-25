@@ -5,10 +5,11 @@ local T, R = ZEX.Text, ZEX.Ranks
 local answer, add = ZEX.Answer, ZEX.Command
 
 local PLAYER = { name = 'player', type = 'player', hint = 'player' }
-local TARGET = { name = 'player', type = 'player', act = true, hint = 'player' }
+local BELOW = { name = 'player', type = 'player', act = true, hint = 'player' }   -- kick: a rank below theirs
+local TARGET = { name = 'player', type = 'player', act = 'any', hint = 'player' }
 -- Here or away: args.away is then { name, group }, and args.player the identifier of the account.
-local WHO = { name = 'player', type = 'who', act = true, hint = 'who' }
-local TARGET_OR_ME = { name = 'player', type = 'player', act = true, optional = true, self = true, hint = 'player_or_me' }
+local WHO = { name = 'player', type = 'who', act = 'any', hint = 'who' }
+local TARGET_OR_ME = { name = 'player', type = 'player', act = 'any', optional = true, self = true, hint = 'player_or_me' }
 
 -- The player object, or nil after answering that their data is not here.
 local function loaded(src, id)
@@ -40,18 +41,19 @@ end, { { name = 'player', type = 'player', optional = true, self = true, hint = 
 
 add('players', function(src)
   local l = GetPlayers()
-  answer(src, T('player_count', #l))
+  local lines = { T('player_count', #l) }
   for _, id in ipairs(l) do
     local p = ZEX.GetPlayer(id)
-    answer(src, ('%s: %s%s'):format(id, GetPlayerName(id), p and (' (#%d, %s, %s)'):format(p.characterId, p.group, jobOf(p)) or ''))
+    lines[#lines + 1] = ('%s: %s%s'):format(id, GetPlayerName(id), p and (' (#%d, %s, %s)'):format(p.characterId, p.group, jobOf(p)) or '')
   end
+  ZEX.AnswerLong(src, lines)
 end)
 
 add('kick', function(src, args)
   local name = GetPlayerName(args.player)
   DropPlayer(args.player, T('kicked') .. (args.reason and '\n' .. T('kick_reason', ZEX.CleanText(args.reason, 200)) or ''))
   answer(src, T('kick_done', name), 'success')
-end, { TARGET, { name = 'reason', type = 'text', optional = true, hint = 'optional' } })
+end, { BELOW, { name = 'reason', type = 'text', optional = true, hint = 'optional' } })
 
 add('announce', function(_, args)
   ZEX.Notify(-1, args.text, 'announce', 15, T('announce_title'))
@@ -263,7 +265,7 @@ add('unstuck', function(src, args)
     JOIN zex_users u ON u.identifier = c.identifier WHERE c.id = ?]], { id })
   local c = l and l[1]
   if not c then return answer(src, T(l and 'no_account' or 'no_database'), 'error') end
-  if not R.CanActOnAccount(src, c.identifier, c.user_group) then return answer(src, T('higher', c.name), 'error') end
+  if Config.StrictRanks and not R.CanActOnAccount(src, c.identifier, c.user_group) then return answer(src, T('higher', c.name), 'error') end
   local start, ok = ZEX.Copy(Config.Start), nil
   local function move(death)   -- who left dead comes back where they fell
     if type(death) == 'table' then death.x, death.y, death.z, death.h = start.x, start.y, start.z, start.h end
@@ -316,7 +318,7 @@ RegisterNetEvent('zex:dv', function(id)
   deleting[src] = nil
   id = math.tointeger(id)
   if not stop or GetGameTimer() > stop or not id then return end
-  if not SixM.DeleteNetworkEntity(id) then TriggerClientEvent('zex:do', src, 'dvHere', id) end   -- an older SixM
+  if not SixM.DeleteNetworkEntity(id) then TriggerClientEvent('zex:do', src, 'dvHere', id) end   -- an older ZexM
 end, { debit = 2 })
 AddEventHandler('playerDropped', function() deleting[source] = nil end)
 add('fix', inGame(function(src)

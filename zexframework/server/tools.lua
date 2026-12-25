@@ -37,6 +37,12 @@ function ZEX.Protect(inner, fields, methods)
   })
 end
 
+-- n when it is a whole number from low (0) to high, else nil: an amount, a count, a grade.
+function ZEX.Whole(n, low, high)
+  n = type(n) == 'number' and math.tointeger(n)
+  return n and n >= (low or 0) and n <= (high or 1000000000) and n or nil
+end
+
 -- A safe name for the database and the commands: small letters, digits, _. nil if nothing is left.
 local PLAIN = { ['à'] = 'a', ['â'] = 'a', ['ä'] = 'a', ['é'] = 'e', ['è'] = 'e', ['ê'] = 'e', ['ë'] = 'e', ['î'] = 'i', ['ï'] = 'i',
   ['ô'] = 'o', ['ö'] = 'o', ['ù'] = 'u', ['û'] = 'u', ['ü'] = 'u', ['ç'] = 'c', ['É'] = 'e', ['È'] = 'e', ['À'] = 'a', ['Ç'] = 'c' }

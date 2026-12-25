@@ -9,8 +9,8 @@
 -- give the command another name. The name the script gives is its key: it never changes.
 -- The parameters are checked before the function, which receives them by number and by name
 -- (args[1], args.player). Types: player, integer, number, word, text (the rest of the line), rank, job,
--- item, account, duration, license, weather, who (a player, or the identifier of an account that is away). optional = true: can be missing. act = true (staff): only a player whose rank is lower. label: the word
--- shown instead of the name. Returning false: the command was not written well.
+-- item, account, duration, license, weather, who (a player, or the identifier of an account that is away). optional = true: can be missing. act = true (staff): only a player whose rank is lower. act = 'any':
+-- any player, except with Config.StrictRanks. label: the word shown instead of the name. Returning false: the command was not written well.
 local Players, R, H, T = ZEX.Players, ZEX.Ranks, ZEX.History, ZEX.Text
 local commands = {}   -- typed name → { key, name, access, f, help, parameters, resource }
 local refused = {}    -- keys whose name is already taken: said once, at that moment
@@ -38,6 +38,11 @@ for key, v in pairs(Config.Commands) do C[tostring(key):lower()] = read(tostring
 function ZEX.CommandName(key)
   for name, c in pairs(commands) do if c.key == key then return name end end
 end
+-- May this player use the command of this key now?
+function ZEX.MayUse(src, key)
+  for _, c in pairs(commands) do if c.key == key then return ZEX.HasAccess(src, c.access) end end
+  return false
+end
 -- A text that names commands (« /bills »): with the names of this server.
 function ZEX.WithCommandNames(text)
   return (text:gsub('/(%l+)', function(key) return C[key] and C[key].name and '/' .. C[key].name or nil end))
@@ -46,6 +51,14 @@ end
 -- Answers the player, or in the console.
 function ZEX.Answer(src, text, kind)
   if src == 0 then print(text) else ZEX.Notify(src, text, kind) end
+end
+-- A long text, or a list of lines: in the chat, where it can be read again. Without a chat, one notification per line.
+function ZEX.AnswerLong(src, lines)
+  lines = type(lines) == 'table' and lines or { lines }
+  local chat = src ~= 0 and GetResourceState('chat') == 'started' and GetConvar('chat_enabled', '1') ~= '0'
+  for _, l in ipairs(lines) do
+    if chat then TriggerClientEvent('chat:addMessage', src, { args = { l } }) else ZEX.Answer(src, l) end
+  end
 end
 local answer = ZEX.Answer
 
@@ -103,7 +116,9 @@ function types.job(word)
   return nil, T('unknown_job', word)
 end
 function types.item(word)
-  if ZEX.Items.list[word] then return word end
+  local name, near = ZEX.Items.Find(word)
+  if name then return name end
+  if #near > 0 then return nil, T('unknown_item_near', word, table.concat(near, ', ')) end
   return nil, T('unknown_item', word)
 end
 function types.account(word)
@@ -173,6 +188,8 @@ function ZEX.Usage(c)
 end
 local function usage(c) return T('usage', ZEX.Usage(c)) end
 
+local function rankCounts(p) return p.act and (p.act ~= 'any' or Config.StrictRanks) end
+
 -- Returns the values, or nil and the text to answer. target: the first player aimed at.
 local function check(c, src, words)
   local args, target = {}, nil
@@ -193,12 +210,12 @@ local function check(c, src, words)
         target, args.away = v, away
         local allowed
         if away then allowed = R.CanActOnAccount(src, v, away.group) else allowed = R.CanActOn(src, v) end
-        if p.act and not allowed then return nil, T('higher', away and away.name or GetPlayerName(v)), target end
+        if rankCounts(p) and not allowed then return nil, T('higher', away and away.name or GetPlayerName(v)), target end
       end
     end
     if p.type == 'player' and args[i] then
       target = target or args[i]
-      if p.act and not R.CanActOn(src, args[i]) then return nil, T('higher', GetPlayerName(args[i])), target end
+      if rankCounts(p) and not R.CanActOn(src, args[i]) then return nil, T('higher', GetPlayerName(args[i])), target end
     end
     args[p.name] = args[i]
   end
@@ -303,8 +320,8 @@ AddEventHandler('onResourceStop', function(resource)
   for name, c in pairs(commands) do if c.resource == resource then commands[name] = nil; sendAgain() end end
 end)
 
--- A resource that calls RegisterCommand of SixM takes the command from ZEX, and its check with it.
--- SixM does not prevent it: ZEX says it.
+-- A resource that calls RegisterCommand of ZexM takes the command from ZEX, and its check with it.
+-- ZexM does not prevent it: ZEX says it.
 AddEventHandler('onResourceStart', function(resource)
   if resource == GetCurrentResourceName() then return end
   SetTimeout(0, function()
@@ -320,11 +337,12 @@ end)
 -- The lines of config.commands.lua that a part turned off would have read: they are right, nothing is said.
 R.Off = {}
 for part, names in pairs({ money = { 'money', 'givemoney', 'removemoney', 'setmoney', 'society' }, jobs = { 'job', 'setjob', 'hire', 'promote', 'fire', 'resign', 'society' },
-    items = { 'items', 'giveitem', 'removeitem', 'clearinventory' }, nametags = { 'nametag' },
+    items = { 'items', 'giveitem', 'removeitem', 'clearinventory' }, nametags = { 'nametag' }, elevators = { 'floor', 'elevator' },
     bans = { 'ban', 'banoffline', 'unban', 'bans' }, licenses = { 'givelicense', 'removelicense' },
     bills = { 'bills', 'paybill' } }) do
   for _, name in ipairs(names) do R.Off[name] = R.Off[name] or not ZEX.Module(part) or (part == 'bills' and not ZEX.Module('money')) or nil end
 end
+R.Off.nametag = R.Off.nametag or not Config.NameTags.CanHide or nil
 function R.Check()
   R.Ready = true
   local known = {}

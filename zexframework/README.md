@@ -1,6 +1,6 @@
 # zexframework
 
-The SixM framework. It keeps what several resources share: players, ranks, jobs, money, items, commands, spawn and death. It holds the truth and tells the others when it changes; each resource does the rest.
+The ZexM framework. It keeps what several resources share: players, ranks, jobs, money, items, commands, spawn and death. It holds the truth and tells the others when it changes; each resource does the rest.
 
 It forces no content: no ready job, no ready item, no window. Each part can be turned off, and a server can also start without it.
 
@@ -25,7 +25,7 @@ ensure zex_inventory    # the window of the inventory
 ensure zex_fuel         # the fuel of the vehicles
 ensure zex_speedo       # speed, fuel and engine, at the wheel
 ensure zex_hud          # the money, the hunger and the thirst on the screen
-#ensure zex_death       # the death screen, and E to get up: off in the server.cfg of SixM
+ensure zex_death        # the death screen, and E to get up
 ```
 
 1. Create an empty database. The tables are created and updated alone, nothing is erased. The console says `database ready`.
@@ -72,7 +72,7 @@ Two lines of `config.lua`. `Config.Resources` gives a part to another resource: 
 | the notifications, the prompts, the aim, the death screen, the character, the items | `Config.Resources = { … }` | see "The resources around ZEX" |
 | no notification on the screen | `notify = false` | the texts are in the console of the player (F8), never in the chat |
 | no prompt | `interact = false` | `ZEX.ShowPrompt` returns `false` |
-| the names above the heads | `nametags = false` (already so) | call `SixM.SetNameTags` yourself |
+| the names above the heads | `nametags = false` (already so) | call `ZexM.SetNameTags` yourself |
 | the window of the inventory | do not install `zex_inventory` | ZEX still keeps the items: `GetInventory`, `zex:onInventory` and `zex:onSlots` (see "Client") |
 | the items | `items = false`, without `zex_inventory` | ZEX keeps no item, the cash is a simple account |
 | death | `death = false`, or `Config.Death.Mode = 'script'` | see "A hospital" |
@@ -81,6 +81,8 @@ Two lines of `config.lua`. `Config.Resources` gives a part to another resource: 
 | the bills | `bills = false` | no table read, no command; `CreateBill` answers `false, 'disabled'` |
 | the licenses | `licenses = false` | `HasLicense` gives `false`, no command |
 | the owned vehicles | `vehicles = false` | your garage keeps its own table; the functions answer `false, 'disabled'` |
+| the point on the map of a vehicle: everyone aboard has it, and it stays with the vehicle when they get out | `waypoint = false` | each player keeps their own point |
+| the elevators | no `set 6m_ascenseurs 1` in `config.cfg`: off without the line | the game keeps its own. Your script can use `ZexM.GetElevator` and the others |
 | the commands | `commands = false` | `/nametag` only depends on `nametags`; turn its line off in `config.commands.lua` to remove it |
 
 ## Settings
@@ -92,7 +94,7 @@ Two files:
 
 After a change, restart the server. `restart zexframework` also stops the resources that depend on it (`zex_character`, your jobs…) and does not start them again: you must `ensure` each one.
 
-A mistake never stops the server: the console gives the file, the line and what to write, and the normal value is used. `config.cfg` sets the world and SixM itself; nothing is in both.
+A mistake never stops the server: the console gives the file, the line and what to write, and the normal value is used. `config.cfg` sets the world and ZexM itself; nothing is in both.
 
 ### Language
 
@@ -106,7 +108,7 @@ A mistake never stops the server: the console gives the file, the line and what 
 | `pt` Portuguese (Brazil) | `pt-PT` Portuguese (Portugal) | `ro` Romanian | `ru` Russian | `sv` Swedish |
 | `tr` Turkish | `uk` Ukrainian | `zh-Hans` Chinese (simplified) | `zh-Hant` Chinese (traditional) | |
 
-These are the 24 languages of the launcher, with the same codes: `SixM.GetLanguage()` in the game of a player gives one of them. A text missing in `pt-PT` is read in `pt`, then in English.
+These are the 24 languages of the launcher, with the same codes: `ZexM.GetLanguage()` in the game of a player gives one of them. A text missing in `pt-PT` is read in `pt`, then in English.
 
 **Change some words.** They come before the files of ZEX, and an update never erases them:
 
@@ -128,9 +130,10 @@ They all have a good value. To change one, add a line in `config.lua`.
 
 | Line | What it does |
 |---|---|
-| `Config.LastPosition = true` | players come back where they left; who left in the air, on the ground below (with a SixM that cannot look for it: the last ground they had). No ground there: `Config.Start`, and the console says it. `false`: always `Config.Start` |
+| `Config.LastPosition = true` | players come back where they left; who left in the air, on the ground below (with a ZexM that cannot look for it: the last ground they had). No ground there: `Config.Start`, and the console says it. `false`: always `Config.Start` |
 | `Config.Notify = { Position = 'minimap', Max = 5, Accent = '#cf1236' }` | where the notifications are (`'minimap'`, `'top-right'`, `'top-left'`, `'bottom-right'` or `'bottom-left'`) the most at the same time, and the colour of the announcements |
 | `Config.PlayerBlips = false` | `true`: a point for each other player, on the map and the minimap. The blips of your scripts do not change. A line `set 6m_mp_reperes` in `config.cfg` wins over it: 1 shown, 0 hidden |
+| `Config.MapName = 'character'` | the name of a player on the map, on their own point and on the points of the others when they are shown: `'character'`, first and last name, or `'account'`, their ZexM name. No character yet: their ZexM name |
 | `Config.Camera = 'always'` | the arrival camera, from the sky: `'always'`, `'new'` players or `'never'`. Never shown before `zex_character`, which has its own |
 | `Config.CameraSteps = { 1400, 400, 120 }` | its views, in metres above the player, from the highest |
 | `Config.CameraSeconds = 3.0` | how long they take together |
@@ -145,13 +148,14 @@ They all have a good value. To change one, add a line in `config.lua`.
 | `Config.RenameItems = true` | players can give another name to what they carry |
 | `Config.VehicleTrunk = { slots = 30, weight = 60000 }` | the trunk of each vehicle; `slots = 0`: no trunk |
 | `Config.VehicleGlovebox = { slots = 5, weight = 5000 }` | its glovebox; `slots = 0`: no glovebox |
-| `Config.Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {} }` | the top speed, from 0.1 to 2 (`0.7`: slower, `2`: twice as fast; the acceleration can change too), and how fast the engine breaks, from 0 (never) to 10. `Models`: other values for some models, `{ models = { 'ambulance' }, Speed = 1.2 }`. Set again on every vehicle that appears; at `1.0`, ZEX touches nothing and another script can set it. Needs a SixM that can: else the console says so |
+| `Config.Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {} }` | the top speed, from 0.1 to 2 (`0.7`: slower, `2`: twice as fast; the acceleration can change too), and how fast the engine breaks, from 0 (never) to 10. `Models`: other values for some models, `{ models = { 'ambulance' }, Speed = 1.2 }`. Set again on every vehicle that appears; at `1.0`, ZEX touches nothing and another script can set it. Needs a ZexM that can: else the console says so |
 | `Config.VehicleDays = 30` | at the start of the server, the trunk and the glovebox of a vehicle ZEX does not know are erased if nobody opened them for this number of days; `0`: never. The vehicles of `zex_vehicles` always keep theirs (see "Owned vehicles") |
 | `Config.GroundMinutes = 15` | how long a dropped item stays; `0`: until the server restarts |
 | `Config.GroundMax = 1000` | the most items on the ground at the same time; `0`: no limit |
 | `Config.GroundMaxPlayer = 30` | the same for one player. Above, nothing is lost: the item stays in their inventory |
 | `Config.OwnerCanDoAll = false` | `true`: the owner has every command, even without being written |
-| `Config.RankOrder = { 'owner', 'superadmin', 'admin' }` | you only act on players below you |
+| `Config.RankOrder = { 'owner', 'superadmin', 'admin' }` | you only kick and ban players below you |
+| `Config.StrictRanks = false` | `true`: every staff command only works on players below you, not just `/kick` and `/ban` |
 | `Config.WeatherSeconds = 30` | how long the sky takes to change with `/weather` |
 | `Config.CommandsPer10s = 10` | per player; the next ones are ignored |
 | `Config.StaffHistory = true` | keeps staff commands and refusals (`zex_admin_log`) |
@@ -171,9 +175,11 @@ The cash is an item: the player sees it in the inventory, gives it, drops it or 
 
 ## Death
 
-At the start, a dead player falls and stays on the ground: no screen, no sound, no effect, no key. After 30 seconds they get up alone at `Config.Start`, and who leaves dead comes back alive there (`Config.Death.NoScreenAfter`; `0`: only `/revive` or a script gets them up). `/revive` and `ZEX.Revive(id)` work at any time. Two ways to change that:
+With the `server.cfg` of ZexM, a dead player sees how long to wait, then presses `E` to get up where they are (`Config.Death.KeyAfter`: 3 seconds). No doctor is needed. Who leaves dead comes back dead, with the same key. `/revive` and `ZEX.Revive(id)` work at any time.
 
-- **the death screen of SixM**: remove the `#` of `#ensure zex_death` in `server.cfg`. It shows how long to wait, and `E` gets the player up. Its effects (camera, slow motion, screen) are off in its `config.lua`;
+Without a death screen, they stay on the ground: no screen, no sound, no effect, no key. After 30 seconds they get up alone at `Config.Start`, and who leaves dead comes back alive there (`Config.Death.NoScreenAfter`; `0`: only `/revive` or a script gets them up). Two choices:
+
+- **the death screen of ZexM**: keep `ensure zex_death` in `server.cfg`. It shows how long to wait, and `E` gets the player up. Its effects (camera, slow motion, screen) are off in its `config.lua`;
 - **your own script**: write `Mode = 'script'` in `Config.Death`, or ZEX gets the player up before your script. It listens to `zex:playerDied` and calls `ZEX.Revive`, like "A hospital" below. A resource named in `Config.Resources.Death` does not need it while it runs: ZEX sees a death screen.
 
 `KeyAfter` and `AutoAfter` only count while a death screen runs. Without one, `'spot'` means `Config.Start`; `'location'` and `'nearest'` keep their place of `Places`, also for who left dead.
@@ -187,7 +193,7 @@ At the start, a dead player falls and stays on the ground: no screen, no sound, 
 | `'nearest'` | the closest place of `Places` |
 | `'script'` | another resource decides when and where; ZEX only keeps the state |
 
-`KeyAfter = 3`: after 3 seconds, the player can press E to get up. `AutoAfter = 0`: they never get up alone; with `10`, they get up after 10 seconds even without pressing E. Mode `'script'` uses neither.
+`KeyAfter = 3`: after 3 seconds, the player can press E to get up. `AutoAfter = 0`: they never get up alone; with `10`, they get up after 10 seconds even without pressing E. Mode `'script'` uses neither. `Black = 2.5`: when they get up more than 100 metres away, the screen stays black until the ground is there, then 2.5 seconds more, so that the place can load.
 
 The server holds the state, and the database keeps it: with a death screen or `Mode = 'script'`, who leaves dead comes back dead, at the same place. `/revive`, `/heal` and the key all go through the server.
 
@@ -196,11 +202,13 @@ The server holds the state, and the database keeps it: with a death screen or `M
 | | |
 |---|---|
 | `ZEX.IsDead(id)` | `true` or `false` |
-| `ZEX.GetDeath(id)` | `{ since, seconds, x, y, z, h, cause, killer, killerName, back }`, or `nil` |
-| `ZEX.KnockDown(id, { cause = , killer = })` | puts a player down; both are optional |
-| `ZEX.Revive(id, { x, y, z, h }, health)` | gets them up there; no place: where they are |
+| `ZEX.GetDeath(id)` | `{ since, seconds, x, y, z, h, cause, killer, killerName, killerId, weapon, part, distance, back }`, or `nil`. See "Who killed them" |
+| `ZEX.KnockDown(id, { cause = , killer = })` | puts a player down, on the ground like any dead player; both are optional |
+| `ZEX.Revive(id, { x, y, z, h }, health)` | gets them up there; no place: where they are. `health` goes from 1 to 200, where 200 is full health and 100 is half; nothing: full |
+| `ZEX.AllowRevive(id)` | your script already gets players up in their own game: ZEX follows it, for 15 seconds. See "A script that gets players up by itself" |
+| `ZEX.HoldDeath(id, seconds)` | someone helps them: they do not get up alone before the end, nor with the key, and they see it. Call it when the help is on its way: without it, `NoScreenAfter` gives a doctor 30 seconds. 120 seconds at most; `0`: it is over. `false, 'held'`: someone helps them already, or did a second ago |
 
-`KnockDown` and `Revive` return `true`, or `false` and why: `left`, `alive`, `dead`, `point`, `disabled`. On the player object: `isDead()`, `getDeath()`, `knockDown(…)`, `revive(place, health)`.
+`KnockDown`, `Revive`, `AllowRevive` and `HoldDeath` return `true`, or `false` and why: `left`, `alive`, `dead`, `point`, `disabled`, `held`. On the player object: `isDead()`, `getDeath()`, `knockDown(…)`, `revive(place, health)`.
 
 ### Events
 
@@ -209,10 +217,34 @@ The server holds the state, and the database keeps it: with a death screen or `M
 | server: `zex:playerDied` (id, death) | `death.back` is `true` when they left dead and just came back |
 | server: `zex:playerRevived` (id, place) | |
 | client: `zex:onDeath` ({ mode, key, keyAfter, autoAfter, back }) | |
-| client: `zex:onDeathText` (text, title) | what to show; `CancelEvent()`: you show it |
+| client: `zex:onDeathText` (text, title, parts, key) | what to show; `CancelEvent()`: you show it. `parts`: the same sentence with `\1` where the key goes, `key`: its name; both `nil` while there is no key |
 | client: `zex:onRespawn` ({ x, y, z, h }) | |
 
+### Who killed them
+
+When the bullet of another player kills (`set 6m_synchro_degats 1`, already in the `config.cfg` of a new server), the server knows it, and `zex:playerDied` and `ZEX.GetDeath` give:
+
+| | |
+|---|---|
+| `cause` | `'shot'` |
+| `killer`, `killerName`, `killerId` | their identifier, their name, and the number they had at that moment: they can have left since. `killerId` is `nil` when the dead player left and came back |
+| `weapon` | the name of the weapon in the game |
+| `part` | `'head'`, `'body'` or `'legs'`, as the game of the shooter says it: a changed game can lie, do not pay for it |
+| `distance` | in metres |
+
+```lua
+-- server.lua of your resource
+AddEventHandler('zex:playerDied', function(id, death)
+  if death.back or death.cause ~= 'shot' then return end
+  print(('%s killed %s from %.0f m'):format(death.killerName or '?', GetPlayerName(id), death.distance or 0))
+end)
+```
+
+Fists, blades, cars, falls, drowning and explosions: ZexM does not say it yet, and all these fields are empty. What a script gives to `KnockDown` comes first.
+
 ### A hospital
+
+Two things are ready already: the items of `zex_inventory` that give health or get someone up, and the gesture of `zex_actions` to help a player on the ground.
 
 With `Mode = 'script'`, this is a whole hospital: 20 seconds after the death, the player wakes up in the closest free bed.
 
@@ -228,6 +260,8 @@ local used = {}   -- bed number → time when it is free again
 
 AddEventHandler('zex:playerDied', function(id, death)
   SetTimeout(WAIT * 1000, function()
+    local now = ZEX.GetDeath(id)
+    if not now or now.since ~= death.since then return end   -- up already, or another death since
     local best, closest = 1, math.huge
     for i, bed in ipairs(BEDS) do
       local away = #(vector3(bed.x, bed.y, bed.z) - vector3(death.x or 0.0, death.y or 0.0, death.z or 0.0))
@@ -240,12 +274,24 @@ end)
 
 If no resource gets a player up, they stay down and the console says it. `revive 12` in the console always works.
 
-### What SixM cannot do yet
+### A script that gets players up by itself
 
-- Nothing can lay a player down. After `KnockDown`, or when they come back dead, they stay standing but frozen, without any key.
-- The game of the player says that they died. A modified game can hide its death or move while dead: check `ZEX.IsDead(id)` before each action that counts.
-- SixM does not give the cause or the killer: they are empty unless your script gives them to `KnockDown`.
-- `health` in `Revive`: SixM always gives full health today.
+A script made for another server often gets the player up in their own game, with `NetworkResurrectLocalPlayer`. Keep it as it is, and add one line in its server side, just before the event it sends:
+
+```lua
+-- server.lua of that script
+exports.zexframework:AllowRevive(id)
+TriggerClientEvent('hospital:revive', id)
+```
+
+ZEX then counts the player as alive, where your script put them, and `zex:playerRevived` is sent. ZEX gets nobody up alone during these 15 seconds. Without this line the player goes back to the ground: only the server can say that someone gets up. The console says which line is missing.
+
+A player who gets up, by ZEX or by your script, and dies again has the whole wait again.
+
+### What ZexM cannot do yet
+
+- The game of the player says that they died. Check `ZEX.IsDead(id)` before each action that counts.
+- Only the bullets of another player have a cause and a killer ("Who killed them"). For the rest they are empty, unless your script gives them to `KnockDown`.
 
 ## Ranks and commands
 
@@ -282,7 +328,7 @@ Example: a rank "helper" that can only bring a player.
 - **Removing a rank** works right away, even in the middle of a game. Deleting a rank makes its players `user`.
 - **owner** is given like any rank: with `setgroup` in the server console, or in the game by an owner. `Config.Owners` in `config.lua` only makes the first owners: each license there becomes owner once, at its first connection; after that, only the database counts. An owner follows the same rule: only the commands where `owner` is written.
 - **A created rank** (`createrank`) is placed among the others by `Config.RankOrder` (`config.lua`): write the whole list there, from the highest to the lowest, starting with `owner`: `Config.RankOrder = { 'owner', 'superadmin', 'admin', 'helper' }`. A rank that is not in the list is just above `user`, below all the others.
-- You only act on a player below you (`Config.RankOrder`).
+- You only kick and ban a player below you (`Config.RankOrder`), and nobody bans an owner. Every other staff command works on any player, whatever their rank: only the right to the command counts. `Config.StrictRanks = true` keeps all of them for players below you.
 - A rank added by hand in the table `zex_ranks` is read with `/zexreload`.
 
 A website or a control panel reads and changes the bans, the ranks and the jobs through the console of the server, also for players who are away: the command `zexpanel`, refused to every player.
@@ -304,12 +350,12 @@ To choose a player: `12` (their number in the session), `#45` (the number of the
 
 A duration is `30m`, `12h`, `7d` (3650 days at most) or `perm`. In `config.commands.lua`, admins can ban, and only superadmins and owners can lift a ban.
 
-- A ban is on the license of the SixM account: it follows the player on every computer, and never touches someone else on the same connection.
+- A ban is on the license of the ZexM account: it follows the player on every computer, and never touches someone else on the same connection.
 - A banned player is refused before their character is read. They see the reason, the end and the number of the ban, in the language of the server. Dates are in the time zone of the server.
 - You only ban a player below you, here or not. Nobody bans themselves, and an owner is never banned: first give them another rank with `setgroup`.
 - A ban ends alone. One ban at a time per account: lift it to change it.
 - **One list for the whole server**: this table. The panel, `/ban`, the server console and `BanPlayer` in a script all write here, and each sees and lifts the bans of the others. If the server already had a `bans.json` (bans made before ZEX), its current bans are copied here once, with the author `bans.json`, and the file becomes `bans.json.importe`.
-- **While ZEX is stopped** (an update, `restart`), SixM refuses the banned players itself, with the last list it read. It keeps that list in memory only: if the whole server restarts without ZEX, only `bans.json` counts.
+- **While ZEX is stopped** (an update, `restart`), ZexM refuses the banned players itself, with the last list it read. It keeps that list in memory only: if the whole server restarts without ZEX, only `bans.json` counts.
 - **Without a database**: if it stops during the game, the bans already read still work. When the server starts, nobody joins until the bans are read. If the database does not answer, the player and the console both say so. Only a server with no database at all lets everyone in.
 
 Table `zex_bans`: `license`, `name`, `reason`, `author`, `created_at`, `ends_at` (0: for good), `lifted_by`, `lifted_at` (0: not lifted). Nothing is ever erased from it. A line changed by hand is read at the next try of the player, or with `/zexreload`.
@@ -331,6 +377,9 @@ Add the number of a staff player at the end of `Ban` or `Unban` to act in their 
 
 ```lua
 -- fxmanifest.lua
+fx_version 'cerulean'
+game 'gta6'
+
 dependency 'zexframework'
 zex_version '0.9'                          -- the version of zexframework you wrote it with
 shared_script '@zexframework/import.lua'
@@ -392,7 +441,7 @@ end, 'Cuff a player', { { name = 'player', type = 'player' } })
 ```
 
 - The access: `'everyone'`, a rank, a job with its lowest grade, or a list of them.
-- The parameters are checked before your function. Types: `player`, `integer`, `number`, `word`, `text`, `rank`, `job`, `item`, `account`, `who` (a player, or the identifier of one who is away: `args.away` is then `{ name, group }`). `optional = true`: can be missing. `act = true`: only a player whose rank is lower, or themselves; for staff commands only, two players with the rank `user` cannot act on each other.
+- The parameters are checked before your function. Types: `player`, `integer`, `number`, `word`, `text`, `rank`, `job`, `item`, `account`, `who` (a player, or the identifier of one who is away: `args.away` is then `{ name, group }`). `optional = true`: can be missing. `act = true`: only a player whose rank is lower, or themselves; for staff commands only, two players with the rank `user` cannot act on each other. `act = 'any'`: any player, except with `Config.StrictRanks`.
 - The owner of the server can add a line for it in `config.commands.lua`: `cuff = { enabled = true, name = 'handcuff', access = { 'admin' } },`. It comes before what the script says: who can use it, the word to type, or `enabled = false`.
 - The console of the server can use every command, with `source` = 0: there is no player then.
 - Two resources, one name: the second is refused, and the console names both.
@@ -417,11 +466,20 @@ ZEX.RegisterUsableItem('water', function(source, item)
   ZEX.GetPlayer(source).removeItem('water', 1, item.slot)
 end)
 ZEX.RegisterStash('agency', { label = 'Safe', slots = 50, weight = 100000 })
+ZEX.RegisterStash('bin', { label = 'Bin', slots = 20, temporary = true, minutes = 60, refused = { 'id_card' } })
 ```
+
+`temporary = true`: this stash is never written in the database, and a restart empties it. It takes no bag. Also, only with it: `minutes`, how long an item stays (`0`: until the stash is closed); `refused`, the items it does not take; `put = false` or `take = false`.
+
+`max`: the most a player can carry in all. `stack`: the most in one slot. Without them, or `0`: no limit.
+
+No job is ready, `police` included: the script that needs one creates it. `zex_inventory` brings its items (`water`, `bread`, the weapons…); without it, there is none: `if not ZEX.GetItems().water then … end`.
+
+`gameName = 'weaponspec_…'`, also optional: its name in the game. The commands and the functions accept both: `/giveitem me weapon_knife` and `/giveitem me weaponspec_melee_knife_default`, `player.addItem('weapon_knife')` and `player.addItem('weaponspec_melee_knife_default')`.
 
 The label of an item is optional: without it, its name is read in `Config.Texts.items`, then in the language of the server.
 
-The first time, jobs and items are written in the database. Then **the database wins**: change a salary or a weight in `zex_job_grades` or `zex_items`, then `/zexreload`. If the resource is removed, players keep their job and their items.
+The same name registered twice, by you or by another resource, is not an error: it returns `true`. The first time, jobs and items are written in the database. Then **the database wins**: change a salary or a weight in `zex_job_grades` or `zex_items`, then `/zexreload`. If the resource is removed, players keep their job and their items.
 
 ### Put a blip on the map
 
@@ -439,7 +497,7 @@ end
 | 2 | Story (shows all) | 5 | Exploration | 8 | Style |
 | 3 | Heists | 6 | Vehicles | 9 | Food and drinks |
 
-`category` takes the number or the name, `icon` the name of the icon or its number, `color` a number from 1 to 82. These are the numbers of SixM, not those of another platform. Also optional: `style` and `modifier`, by name. The blips go away when your resource stops; `ZEX.RemoveBlip(blip)` removes one before.
+`category` takes the number or the name, `icon` the name of the icon or its number, `color` a number from 1 to 82. These are the numbers of ZexM, not those of other platforms. Also optional: `style` and `modifier`, by name. The blips go away when your resource stops; `ZEX.RemoveBlip(blip)` removes one before.
 
 ## Company accounts
 
@@ -495,7 +553,7 @@ The vehicles that belong to a character, in `zex_vehicles` (plate, character, mo
 
 A refusal is `false` and why: `left` (no player with this id), `model`, `plate` (not written well), `taken` (this plate already exists), `props` (not a table, or too big), `vehicle` (no vehicle with this plate), `world` (this network id is no vehicle), `out` (this vehicle is already in the world), `database`, `disabled` (`Config.Modules.vehicles = false`).
 
-**A garage: the trunk and the keys follow.** SixM gives a new key to each vehicle it creates, so a vehicle taken out again would have an empty trunk, and its old keys would open nothing. `LinkVehicle` gives it back the key it had:
+**A garage: the trunk and the keys follow.** ZexM gives a new key to each vehicle it creates, so a vehicle taken out again would have an empty trunk, and its old keys would open nothing. `LinkVehicle` gives it back the key it had:
 
 ```lua
 -- server, when the player takes plate out of the garage; network: sent by the game that created it
@@ -559,7 +617,7 @@ Events: `zex:cuffChanged` (id, on) on the server; `zex:onCuffed` (on) on the cli
 
 ## Instances
 
-Several worlds on the same server: a private flat, a race, a mission. Two players in different instances neither see nor hear nor hurt each other, even in the same place. Instance `0` is the common world, where everyone arrives. It needs a SixM that has them: with an older one, or with `6m_instances 0`, `EnterInstance` returns `false, 'unavailable'` and nobody moves.
+Several worlds on the same server: a private flat, a race, a mission. Two players in different instances neither see nor hear nor hurt each other, even in the same place. Instance `0` is the common world, where everyone arrives. It needs a ZexM that has them: with an older one, or with `6m_instances 0`, `EnterInstance` returns `false, 'unavailable'` and nobody moves.
 
 | Function (server) | Returns |
 |---|---|
@@ -682,9 +740,11 @@ end)
 local ok, now = ZEX.AddStatus(source, 'hunger', 30)
 ```
 
-**Not in SixM yet:** SixM only knows "full health" and "dead". So at 0, the health does not go down little by little: the lost points are counted, and the character falls when they reach the health left. A server with real damage (a later SixM) loses it point by point, with the same settings.
+To give some health back in a script, on the server: `ZexM.AddPlayerHealth(id, 25)`, in points out of 100, like `ZEX.GetHealth()` in the game. Only `Revive` counts to 200.
 
 ## All the functions
+
+Each function `ZEX.Name(…)` of this page is also an export with the same name, on the server and in the game: `exports.zexframework:RegisterItem(…)`, `exports.zexframework:IsDead(id)`, `exports.zexframework:AddPoint(…)`. A script needs no `import.lua` for them.
 
 ### Server
 
@@ -695,14 +755,16 @@ local ok, now = ZEX.AddStatus(source, 'hunger', 30)
 | `GetPlayerByIdentifier(identifier)`, `GetPlayerByCharacterId(number)` | the player if they are here |
 | `HasAccess(id, access, what)` | `true` or `false`; with `what`, a refusal goes in the history |
 | `RegisterCommand`, `RegisterJob`, `RegisterItem`, `RegisterUsableItem`, `RegisterStash` | `true`, or `false` and why |
-| `GetJobs()`, `GetItems()`, `GetDrops()` | what exists |
+| `GetItems()`, `GetJobs()` | what exists, by name: `GetItems().water.label`, `GetJobs().police.grades[0].salary` |
+| `GetDrops()` | what is on the ground |
 | `GetItemSettings()` | `{ distance, trunk, glovebox }`, for a resource that shows the items |
 | `GetStash(name)` | a stash, with the same item functions as a player (in a thread) |
 | `Ban(id or license, duration, reason, by)`, `Unban(number, by)`, `IsBanned(id or license)` | see "Bans" |
 | `GetPlayerCoords(id)` | position and heading read by the server, or `nil` |
 | `GetStartPoint()` | the arrival point, `Config.Start`: `{ x, y, z, h }` |
+| `IsUnseen(id)` | `true` while `/watch` or `/noclip` hides them: do not pick them as the closest player |
 | `Teleport(id, x, y, z, h)` | |
-| `Notify(id, text, kind, seconds, title)` | kind: `info`, `success`, `error`, `money`; `title`: optional |
+| `Notify(id, text, kind, seconds, title)` | returns nothing; kind: `info`, `success`, `error`, `money`; `title`: optional. Two lines at most, about 60 letters: a longer text is cut |
 | `RegisterServerCallback(name, function(source, …) return … end)` | `true`, or `false` and `'taken'`: the first resource keeps the name until it stops |
 | `AwaitClientCallback(id, name, …)` | asks the game of a player (in a thread): `true` and its answer, or `false` and why: `left`, `timeout` (10 s), `missing`, `error`. Their game can answer anything: check it |
 | `SetJobByIdentifier(license, job, grade)` | the job of an account, here or away (in a thread) |
@@ -719,10 +781,59 @@ local ok, now = ZEX.AddStatus(source, 'hunger', 30)
 | `CreateInstance(options)`, `EnterInstance(number, id)`, `LeaveInstance(id)`, `GetInstance(id)`, `GetInstancePlayers(number)`, `SameInstance(id, other)`, `SameInstanceAsVehicle(id, network id)`, `DeleteInstance(number)` | several worlds, see "Instances" |
 | `RegisterLicense(name, label)`, `AddLicense(id, name)`, `RemoveLicense(id, name)`, `HasLicense(id, name)`, `GetLicenses(id)` | licenses, see "Licenses" |
 | `AddOwnedVehicle(id, model, plate, props, network)`, `LinkVehicle(plate, network)`, `GetOwnedVehicles(id)`, `GetVehicleOwner(plate)`, `SetVehicleProps(plate, props)`, `SetVehicleStored(plate, stored)`, `TransferVehicle(plate, id)`, `RemoveOwnedVehicle(plate)` | owned vehicles, see "Owned vehicles" |
-| `RepairVehicle(network id)`, `SetEngineBlocked(network id, reason, on)`, `ModelKey(name)` | the body and the engine; an engine that cannot start while one reason is left (`'fuel'`, `'alarm'`…); the code of a model, as in `SixM.GetNetworkVehicle(id).model` |
+| `RepairVehicle(network id)`, `SetEngineBlocked(network id, reason, on)`, `ModelKey(name)` | the body and the engine; an engine that cannot start while one reason is left (`'fuel'`, `'alarm'`…); the code of a model, as in `ZexM.GetNetworkVehicle(id).model` |
 | `IsBoss(id)` | the player runs their job, see "Bosses" |
 | `GetSocietyMoney(job)`, `AddSocietyMoney(job, n, reason)`, `RemoveSocietyMoney(job, n, reason)` | company accounts, see "Company accounts" |
 | `GetStatus(id, name)`, `GetStatuses(id)`, `SetStatus(id, name, value)`, `AddStatus(id, name, amount)`, `RemoveStatus(id, name, amount)` | hunger and thirst, see "Hunger and thirst" |
+
+### From a script that does not know ZEX
+
+No `import.lua`, no `dependency`, nothing to learn: only exports, with the number of the player first. Nor a `zex_version`: that line is for the resources that need ZEX, and yours is not in the list of the console.
+
+```lua
+local zex = exports.zexframework
+print(zex:GetMoney(source), zex:GetAccountMoney(source, 'bank'), zex:GetItemCount(source, 'water'))
+if zex:RemoveMoney(source, 50, 'taxi') then print('paid') end
+print(json.encode(zex:GetPlayerData(source)))
+```
+
+**When ZEX starts again**, it has forgotten what your script told it. Say it again, at your own start and at each start of ZEX:
+
+```lua
+local function tellZex()
+  if GetResourceState('zexframework') ~= 'started' then return print('my_script: zexframework is not running') end
+  local zex = exports.zexframework
+  zex:RegisterItem('badge', { label = 'Badge', weight = 50 })
+  zex:RegisterUsableItem('badge', function(source, item) print(source, item.slot) end)
+end
+AddEventHandler('onResourceStart', function(name)
+  if name == 'zexframework' or name == GetCurrentResourceName() then tellZex() end
+end)
+```
+
+In the game, a place given with `AddPoint` is forgotten too: write the same lines in a client script, with `onClientResourceStart`.
+
+An export of a stopped resource is an error: look at `GetResourceState` first. The player object also passes: `exports.zexframework:GetPlayer(source).getMoney()`.
+
+Below, the functions of a player, with their number first.
+
+| Function | Returns |
+|---|---|
+| `GetPlayerData(id)` | a normal table: `source`, `identifier`, `name`, `characterId`, `group`, `job`, `identity`, `money`, `accounts`, `inventory`. `nil` if they are not here (yet) |
+| `GetMoney(id)`, `GetAccountMoney(id, account)`, `GetAccounts(id)` | balances |
+| `AddMoney(id, n, reason)`, `RemoveMoney`, `SetMoney`, `AddAccountMoney(id, account, n, reason)`, `RemoveAccountMoney`, `SetAccountMoney` | `true`, or `false` and why |
+| `GetInventory(id)`, `GetItem(id, slot)`, `GetItemCount(id, name)`, `HasItem(id, name, n)`, `GetWeight(id)`, `GetMaxWeight(id)` | what they carry |
+| `AddItem(id, name, n, data)`, `RemoveItem(id, name, n, slot)`, `CanCarryItem(id, name, n)`, `SetItemData(id, slot, data)` | `true`, or `false` and why |
+| `GetJob(id)` | the job: `name`, `label`, `grade` (a number), `duty` (on duty or not)… |
+| `HasJob(id, name, grade)` | this job, at this grade or above, on duty or not: for that, `GetJob(id).duty` |
+| `SetJob(id, name, grade)`, `GetGroup(id)`, `HasGroup(id, rank, …)` | `HasGroup`: one of these ranks |
+| `GetIdentity(id)`, `GetMeta(id, name)`, `SetMeta(id, name, value)` | |
+
+Each one is the function of the player with the same name: same checks, same events. Without this player: `0`, `false`, `nil` or an empty list, then `'left'`.
+
+In the database, read freely `zex_users`, `zex_characters`, `zex_money` and `zex_inventory`: they are about one second late. Do not write there for a player who is here, ZEX writes over it: use these functions, or `ChangeMoneyByIdentifier` and `SetJobByIdentifier`, which work for a player who is away too.
+
+An item is asked for by its name (`water`, `weapon_pistol_polymer`) or, for a weapon, by its name in the game (`weaponspec_pistol_polymer_default`), everywhere.
 
 ### The player
 
@@ -754,6 +865,8 @@ local ok, now = ZEX.AddStatus(source, 'hunger', 30)
 | `save()`, `isOnline()` | writes now (in a thread); false after they leave |
 
 A function that changes something returns `true`, or `false` and why: `money`, `amount`, `maximum`, `missing`, `limit`, `weight`, `slots`, `job`, `grade`, `left`… Always check the result of `removeMoney` and `removeItem` before giving something.
+
+`addItem` refuses with `item` (unknown item), `count` (not a whole number above 0), `data` (not a small table), `limit` (`max` is reached), `weight`, `slots` (no room), `bag` (a bag inside a bag) or `left`; `removeItem` with `missing`.
 
 ### Server events
 
@@ -841,7 +954,7 @@ exports('Notify', function(n)   -- n.text, n.kind, n.seconds, n.title, n.amount 
 end)
 ```
 
-`ZEX.Notify` does not change, for any script. The notifications of FiveM scripts come here too. If you want the place and the colour of `Config.Notify`: `AddEventHandler('my_notify:style', function(s) … end)`, with `s.position`, `s.max`, `s.accent` and `s.lang`. It comes at the start, and each time you call `TriggerEvent('my_notify:ready')`.
+`ZEX.Notify` does not change, for any script. The notifications of scripts made for other platforms come here too. If you want the place and the colour of `Config.Notify`: `AddEventHandler('my_notify:style', function(s) … end)`, with `s.position`, `s.max`, `s.accent` and `s.lang`. It comes at the start, and each time you call `TriggerEvent('my_notify:ready')`.
 
 Only to take some of them, from any resource:
 
@@ -855,8 +968,10 @@ Without any resource, nothing breaks and nothing goes in the chat: the console o
 
 ### Show what to press
 
+Three ways, choose one: `AddPoint` for a place (the simplest, below), `ShowPrompt` for a card you show and hide yourself, or the usual help texts (`BeginTextCommandDisplayHelp`), which also work without ZEX. In them, `~INPUT_CONTEXT~` becomes the key of the player.
+
 ```lua
--- Client. The key of the player is shown: 38 is E, 23 is F, like in FiveM.
+-- Client. The key of the player is shown: 38 is E, 23 is F, the usual numbers.
 ZEX.ShowPrompt(38, 'Open the garage')
 
 -- Several choices, one card each
@@ -872,7 +987,7 @@ Without `import.lua`: `exports.zexframework:ShowPrompt(…)`.
 
 The resource `zex_interact` shows them: `ensure zex_interact`, before or after zexframework. `ShowPrompt` returns `true`, or `false` without it: nothing breaks, show the text yourself. All that a card can do is in its [README](../../%5Bzex%5D/zex_interact/README.md); it also works without ZEX (`exports.zex_interact:ShowPrompt(…)`). Its colour and its language are the ones of zexframework.
 
-The scripts made for FiveM need nothing: their help texts (`DisplayHelpText…`) are shown by `zex_interact`, and their notifications by `zex_notify`, with the same cards.
+The scripts made for other platforms need nothing: their help texts (`DisplayHelpText…`) are shown by `zex_interact`, and their notifications by `zex_notify`, with the same cards.
 
 ### A place, or something to aim at
 
@@ -885,36 +1000,120 @@ ZEX.RemovePoint(id)
 ZEX.AddTarget({ type = 'vehicle' }, { text = 'Wash', icon = 'car', action = function(t) wash(t.entity) end })
 ```
 
-`AddPoint` works with either of them: the owner of the server chooses (`Config.Resources.Target = ''`: the key). Also: `distance` (2 metres), `key` (38), `condition`. What `AddTarget` takes: [README](../../%5Bzex%5D/zex_target/README.md) of `zex_target`. Some versions of SixM can only aim at places: for a player, a vehicle or an object, keep another way (a key, a command) while `ZEX.HasTarget('entities')` is `false`. `ZEX.HasTarget()` tells if places can be aimed at, and the event `zex:onTarget` (yes) when it starts or stops. Both go away with your resource.
+`AddPoint` works with either of them: the owner of the server chooses (`Config.Resources.Target = ''`: the key). Also: `distance` (2 metres), `key` (38), `condition`. What `AddTarget` takes: [README](../../%5Bzex%5D/zex_target/README.md) of `zex_target`. Some versions of ZexM can only aim at places: for a player, a vehicle or an object, keep another way (a key, a command) while `ZEX.HasTarget('entities')` is `false`. `ZEX.HasTarget()` tells if places can be aimed at, and the event `zex:onTarget` (yes) when it starts or stops. Both go away with your resource.
 
 ### Use your own prompts
 
-Remove the line `ensure zex_interact`: `ShowPrompt` returns `false`, and SixM draws the help texts itself. Your own resource can take them:
+Remove the line `ensure zex_interact`: `ShowPrompt` returns `false`, and ZexM draws the help texts itself. Your own resource can take them:
 
 ```lua
 AddEventHandler('sixm:help', function(text, keys)   -- text = nil: it is gone
   show(text, keys)                                    -- keys: { { code = '~INPUT_CONTEXT~', key = 'E' } }
-  CancelEvent()                                       -- before any Wait: SixM draws nothing
+  CancelEvent()                                       -- before any Wait: ZexM draws nothing
 end)
 ```
+
+### Your own menu
+
+ZEX has no menu and no window to write in. A script can still ask the player for an amount or for a choice: the menu of your server shows it, once one script has plugged it. One call, on the client:
+
+```lua
+ZEX.SetMenu({   -- or exports.zexframework:SetMenu({ … })
+  amount = function(question, answer) … end,   -- answer(250), or answer(250, 'the reason')
+  choice = function(question, answer) … end,   -- answer(2): the second line
+  close = function() … end,                    -- close it now, without an answer
+})
+```
+
+`answer()` with nothing: the player gave up. A complete resource to copy: `SCRIPTS.md`, "Plug your own menu". No file of zexframework changes.
+
+| `question` | |
+|---|---|
+| `title`, `note`, `icon`, `lang` | the title; a line under it; the name of an icon; the language. `note` and `icon` can be missing |
+| `ok`, `have`, `count`, `reason` | an amount: the text of the button; the most they can write; `true` for things, `false` for money; the title of a second text to fill. `have` and `reason` can be missing |
+| `list` | a choice: `{ { label, count, note, icon }, … }`; only `label` is always there |
+
+In your scripts, in a thread:
+
+```lua
+if ZEX.HasMenu('amount') then   -- or 'choice'; nothing: both
+  local amount, reason = ZEX.AskAmount({ title = 'Amount of the bill', ok = 'Send', reason = 'For what' })
+end
+local line, number = ZEX.AskChoice({ title = 'Take', list = { { label = 'Water', count = 3 }, 'Bread' } })
+```
+
+Without an answer they return `nil` and why: `'menu'` (none is plugged), `'busy'` (something else is open, or the player is down or handcuffed), `'closed'` (they gave up), `'wrong'` (not a whole number above 0, more than `have`, no reason, a line that is not there), `'empty'` (a list without a line). `condition`, a function: no longer true, the question closes. In the action of a target, also write `owner = GetCurrentResourceName()`: the question then closes if your resource stops. The server must still check the amount: it comes from the game of the player.
+
+- **Only one of the two is plugged**: the other question does as without a menu.
+- **The menu stops, or has an error**: the question closes, the script receives `nil`, and ZEX does without this menu until it starts again. The console of the player (F8) says why.
+- **It never answers**: closed after two minutes. Twice in a row: ZEX does without it.
+- **Two menus**: the first one stays, the console says it.
+
+Without a menu, nothing breaks. In `zex_actions`, the cash machine shows ready-made sums, and a bill is written in the text entry of ZexM.
 
 ### Names above the heads
 
 Off in ZEX. Write `nametags = true` in `Config.Modules`: each player sees the names of the others from close, never through a wall.
 
 ```lua
-Config.NameTags = { Show = 'character', Distance = 12, Max = 8 }
+Config.NameTags = {
+  Show = 'character',
+  Distance = 12,
+  CanHide = true,
+}
 ```
 
 | `Show` | What is written |
 |---|---|
 | `'character'` | first name and last name of the character. No character yet: no name |
 | `'id'` | the number of the player |
-| `'name'` | the name of their SixM account |
+| `'name'` | the name of their ZexM account |
 
-`Distance` is in metres (1 to 100), `Max` the most names at the same time (1 to 32). `/nametag` hides or shows them, only for the player who types it; their choice is kept for the next time. Account names are never shown with `'character'` or `'id'`.
+`Distance` is in metres (1 to 100), `Max` the most names at the same time (1 to 32, 8 if it is not written). With `CanHide = true`, `/nametag` hides or shows them, only for the player who types it; their choice is kept for the next time. With `false` the command does not exist and everyone sees the names, even who had hidden them before. Account names are never shown with `'character'` or `'id'`.
 
 To use your own names, leave `nametags = false`: ZEX does nothing, and the command does not exist.
+
+You had the resource `zex_nametags`? This part replaces it. Write `nametags = true`, remove `zex_nametags` from `server.cfg`, restart the server. While it still runs, ZEX shows no name and the console says it: there are never two names on one head.
+
+### Elevators
+
+The elevators stay as in the game until `config.cfg` has `set 6m_ascenseurs 1`. Then hold Alt and aim at the doors to call one, aim anywhere inside to choose the floor. The list opens next to the floor where you are, a closed one is grey.
+
+```lua
+Config.Elevators = {
+  { at = vector3(x, y, z), floors = {
+    [1] = 'Garage',
+    [2] = { name = 'Police', access = { job = 'police', grade = 1 } },
+    [3] = false,
+  } },
+}
+```
+
+`/elevator` writes this line for the one in front of you. Without a line, every floor is open, with its number. A line is for the closest elevator up to 6 metres from `at`: with two side by side, write both. A floor with a mistake in its line stays closed, and the console says it. `access` is written as in `config.commands.lua`. `false`: nobody goes there. The server refuses, not the game of the player; stairs and doors stay as they are. Someone who stands at a closed floor can still call the elevator to leave.
+
+| Without | |
+|---|---|
+| `zex_target` | the card of `zex_interact`: E, and the up and down arrows |
+| `zex_interact` too | `/floor 3`, and `/floor` alone to call it |
+
+Another rule in your script, on the server:
+
+```lua
+AddEventHandler('sixm:elevatorRequest', function(player, elevator, floor)
+  if closed(player, floor) then CancelEvent() end
+end)
+```
+
+### Doors and garage doors
+
+Both are off until you add their line to `config.cfg`. Hold Alt and aim at the door to open or close it. Everyone sees the same, also those who arrive later.
+
+| `config.cfg` | At 1 | At 0, or without the line |
+|---|---|---|
+| `set 6m_garages_alt` | garage doors stay shut until someone opens them with Alt | they open by themselves when someone arrives |
+| `set 6m_portes_alt` | Alt opens and closes a door. You can still push it | you push it |
+
+A door stays as the last player left it. A garage door does not close on a player or a vehicle. A door that your script locked with `ZexM.SetDoorLocked` shows no choice. The server checks where the player is. Without `zex_target`, there is no choice: leave both lines at 0.
 
 ## The resources around ZEX
 
@@ -941,8 +1140,9 @@ The others have no line in `Config.Resources`. Remove their `ensure` line, and p
 | `zex_speedo` | anything; the fuel comes with the client event `zex_fuel:onLevel` (0 to 100) | |
 | `zex_fuel` | the same exports and the same event | its README |
 | `zex_actions` | `ZEX.AddTarget(…)` | "A place, or something to aim at" |
+| no menu | `ZEX.SetMenu(…)` | "Your own menu" |
 | `zex_proximity` | tells the HUD with `zex_hud:onVoice` | the README of `zex_hud` |
-| `zex_phone` | the functions `SixM.HoldPhone`… | its README |
+| `zex_phone` | the functions `ZexM.HoldPhone`… | its README |
 | `zex_sql` | gives `lib/MySQL.lua` and the export `GetState` | its README |
 | `chat` | the events `chat:addMessage`, `chat:addSuggestion`, `chat:removeSuggestion` and `chat:clear` | its README |
 
@@ -980,7 +1180,7 @@ AddEventHandler('zex:onInventoryOpen', function(open) hide(open) end)
 
 With `Config.Resources.Character = 'my_creator'`, ZEX leaves it the camera of a new player and waits for the character before lowering hunger and thirst.
 
-1. Client: on `zex:onArrive` (info), `info.first` is `true` for a new player. Call `SixM.HoldLoadingScreenForCamera(false)` when your screen is ready: the loading screen goes away.
+1. Client: on `zex:onArrive` (info), `info.first` is `true` for a new player. Call `ZexM.HoldLoadingScreenForCamera(false)` when your screen is ready: the loading screen goes away.
 2. Server: check what the player wrote, then `player.setIdentity({ firstname, lastname, dateofbirth = '1990-01-31', sex = 'f' })` (`'m'` or `'f'`) and `player.setSkin(skin)`, your own table. `getIdentity()` and `getSkin()` read them back; `dateofbirth` is `''` while there is no character.
 3. Say when you start to put the look on, `TriggerEvent('zex:onCharacterReady', false)`, and when it is done, the same with `true`: a player who comes back dead is laid down only then.
 4. Put the look on again at each `zex:onArrive`, and after the server event `zex:characterSwitched` if the server allows several characters.
@@ -993,20 +1193,24 @@ With `Config.Resources.Character = 'my_creator'`, ZEX leaves it the camera of a 
 
 | | |
 |---|---|
-| needed | `AddItem(id, name, count, data)`, `RemoveItem(id, name, count, slot)`: `true`, or `false` and why. `GetItemCount(id, name)`, `CanCarryItem(id, name, count)`, `GetInventory(id)` |
+| needed | `AddItem(id, name, count, data)`, `RemoveItem(id, name, count, slot)`: `true`, or `false` and why. `GetItemCount(id, name)`, `CanCarryItem(id, name, count)`, `GetInventory(id)`: `{ items = { { slot, name, label, count, data } } }`, or only the list |
 | if a script uses them | `GetItem(id, slot)`, `SetItemData(id, slot, data)`, `UseItem(id, slot)`, `GetWeight(id)`, `GetMaxWeight(id)`, `OpenStash(id, name, coords)`, `RegisterItem(name, def)`, `RegisterUsableItem(name, f)`, `RegisterStash(name, def)`, `GetItems()` |
+
+Ten seconds after the start, the console names the ones that are missing: ZEX calls each of the five needed ones once, for the player 0 and 0 items. Answer `false` for a player who is not there.
+
+The bins of `zex_actions` open in your inventory if it has `RegisterStash` and `OpenStash`. `def` is then `{ label, slots, weight, temporary, minutes, refused, put, take }`: the last five are for you to follow ("Add a job, an item, a stash"). Without these two exports, the bins are not offered, and the console says which one is missing at the start. Your scripts can ask too: `ZEX.HasStashes()` gives `true`, or `false` and why. In `GetInventory`, `slot` and `label` can be left out.
 
 Without it, or with a missing export: the function returns `false, 'disabled'` (a count: 0), and the console says it once. What stops with another inventory: `zex_inventory`, `/giveitem`, `/removeitem`, `/items`, `/clearinventory`, the items on the ground, the trunks, and the cash as an item (it is a simple account). Money, jobs, hunger, death and the character do not change.
 
 ## Good to know
 
-**Only install resources you trust.** All the resources of a server share the same Lua and the same database. ZEX checks every request of a player on the server, but it is not an anti-cheat, and it does not stop a malicious resource. It only prevents mistakes:
+**Only install resources you trust.** All the resources of a server share the same Lua and the same database. ZEX checks every request of a player on the server, but it does not stop a malicious resource. It only prevents mistakes:
 
 - The player object returns copies. Writing `player.money = 5` raises an error, nothing else changes.
 - A resource that takes a command from ZEX with `RegisterCommand` is named in the console.
 - An error in a resource only stops its thread. A loop without `Wait` blocks the whole server.
 
-**The database.** A change is written one second later, and everything is written when ZEX stops. If the server is killed, this last second is lost, but nothing is doubled or cut in two; the last position can be about a minute old. A bill and its money, or the price of a vehicle and the vehicle (`removeMoney`, then `AddOwnedVehicle`), are written together. For a table of your own: take the money, call `player.save()`, then write your row.
+**The database.** A change is written one second later, and everything is written when ZEX stops. If the server is killed, this last second is lost, but nothing is doubled or cut in two; the last position can be about a minute old. A bill and its money, or the price of a vehicle and the vehicle (`removeMoney`, then `AddOwnedVehicle`), are written together. For a table of your own: take the money, call `player.save()`, then write your row. The tables of ZEX and what is in them: `DATABASE.md`.
 
 **Restarts.** After `restart zexframework`, the items on the ground and the handcuffs are still there. After a restart of the server, the ground is empty and nobody is handcuffed.
 

@@ -28,10 +28,7 @@ local function nameOf(s)
   local n = ((i.firstname or '') .. ' ' .. (i.lastname or '')):gsub('^%s+', ''):gsub('%s+$', '')
   return n ~= '' and n or s.name
 end
-local function whole(n)
-  n = type(n) == 'number' and math.tointeger(n)
-  return n and n > 0 and n <= Config.MaxMoney and n or nil
-end
+local function whole(n) return ZEX.Whole(n, 1, Config.MaxMoney) end
 
 ZEX.Publish('CreateBill', function(from, to, amount, label, society)
   local target = Players.Session(to)
@@ -128,10 +125,9 @@ end
 add('bills', inGame(function(src)
   local l = ZEX.GetBills(src)
   if #l == 0 then return answer(src, T('bills_none')) end
-  for i = 1, math.min(#l, 5) do
-    local b = l[i]
-    answer(src, T('bill_line', b.id, b.label, ZEX.FormatMoney(b.amount), b.from))
-  end
+  local lines = {}
+  for i, b in ipairs(l) do lines[i] = T('bill_line', b.id, b.label, ZEX.FormatMoney(b.amount), b.from) end
+  ZEX.AnswerLong(src, lines)
 end))
 add('paybill', inGame(function(src, args)
   local ok, why = ZEX.PayBill(src, args.bill)

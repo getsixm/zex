@@ -9,7 +9,7 @@
 --   ZEX.SameInstance(id, other)       true or false. Before a distance between two players
 --   ZEX.SameInstanceAsVehicle(id, network id)   the same, for a vehicle
 --   ZEX.DeleteInstance(number)        true: everyone goes back to the common world
--- A refusal is false and why: 'instance' (it does not exist, or not any more), 'left', 'unavailable' (this SixM has none).
+-- A refusal is false and why: 'instance' (it does not exist, or not any more), 'left', 'unavailable' (this ZexM has none).
 --   zex:instanceChanged (id, number, old)   zex:instanceRemoved (number)
 --
 -- An instance that was used and is empty is given back, unless keep. It also is when the resource that created it stops.
@@ -19,7 +19,7 @@
 local FIRST, LAST = 10000, 60000
 local made, last = {}, FIRST - 1   -- number → { owner, keep, used }
 
--- Read in SixM each time: a script can change it without ZEX.
+-- Read in ZexM each time: a script can change it without ZEX.
 local function read(src)
   return GetPlayerRoutingBucket and math.tointeger(tonumber(GetPlayerRoutingBucket(src))) or 0
 end
@@ -41,7 +41,7 @@ local function clean(except)
   for _, n in ipairs(empty) do remove(n) end
 end
 
--- One player. SixM is read again after: an older one knows these functions, and does nothing.
+-- One player. ZexM is read again after: an older one knows these functions, and does nothing.
 local function move(src, n)
   local old = read(src)
   if old == n then return true end
@@ -77,6 +77,8 @@ function ZEX.ToInstance(who, n)
   if n < 0 or n >= FIRST and not made[n] then return false, 'instance' end
   return moveAll(who, n)
 end
+-- One of the numbers ZEX gives, whether it is still there or not.
+function ZEX.IsOurInstance(n) return n >= FIRST and n <= LAST end
 -- Given by ZEX, and still there?
 function ZEX.IsInstance(n) return made[n] ~= nil end
 
@@ -114,7 +116,7 @@ ZEX.Publish('SameInstance', function(id, other)
   return a ~= nil and a == ZEX.GetInstance(other)
 end)
 
--- SixM says 0 for a vehicle that is gone: it is looked for first.
+-- ZexM says 0 for a vehicle that is gone: it is looked for first.
 ZEX.Publish('SameInstanceAsVehicle', function(id, vehicle)
   if math.type(vehicle) ~= 'integer' or not SixM.GetNetworkVehicle or not SixM.GetNetworkVehicle(vehicle) then return false end
   local a = ZEX.GetInstance(id)

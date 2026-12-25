@@ -7,6 +7,7 @@
 -- label: its name. Nothing: the one of locales (its part "items"), in the language of the server.
 -- weight: grams. max: the most a player can have. stack: the most per slot. model: the game model, for
 -- the resource that puts it on the ground or in the hand. 0 or nothing: no limit.
+-- gameName: its name in the game ('weaponspec_…'), accepted everywhere an item is asked for: commands and functions.
 -- The first time, the item is written in zex_items. Then the database wins: change a weight there,
 -- then /zexreload. Its model stays empty there: the one of the resource, until you write another. Players keep an item even if its resource is removed.
 local Database = ZEX.Database
@@ -14,7 +15,39 @@ local I = { list = {} }
 ZEX.Items = I
 local requests, count = {}, 0   -- written in the database at the next reading
 
-local function whole(n, max) n = type(n) == 'number' and math.tointeger(n) return n and n >= 0 and n <= (max or 1000000000) and n or nil end
+local function whole(n, max) return ZEX.Whole(n, 0, max) end
+
+-- The item behind its name in the game, whole, short, or its key ('weaponspec_pistol_polymer_default', 'pistol_polymer', '0x5875B5DC').
+local function byGameName(w)
+  local spec = SixM and SixM.FindName and SixM.FindName('weapon', w)   -- the table of the engine; none on an older ZexM
+  local short = w:gsub('^weaponspec_', '')
+  for name, d in pairs(requests) do
+    local g = I.list[name] and d.gameName
+    if g and (g == spec or g == w or g == 'weaponspec_' .. short or g == 'weaponspec_' .. short .. '_default') then return name end
+  end
+end
+
+-- What a function was given, as the name of an item. An unknown word comes back as it is: the function refuses it.
+function I.Name(word)
+  if type(word) ~= 'string' or I.list[word] then return word end
+  local w = word:lower():match('^%s*(.-)%s*$')
+  return I.list[w] and w or byGameName(w) or word
+end
+
+-- The item behind a word typed in a command. Nothing: the names to propose.
+function I.Find(word)
+  local name = I.Name(word)
+  if I.list[name] then return name end
+  local w, known = word:lower(), {}
+  if w:find('^weaponkit_') and SixM and SixM.FindName then
+    local _, near = SixM.FindName('weapon', w)   -- a look for a weapon: the weapon itself
+    return nil, near or {}
+  end
+  for item in pairs(I.list) do
+    if not w:find('^weaponspec') then known[#known + 1] = item elseif requests[item] and requests[item].gameName then known[#known + 1] = requests[item].gameName end
+  end
+  return nil, ZEX.Near(word, known)
+end
 
 -- An empty label in the database: the name is read in the language of the server.
 local function labelOf(name, label)
@@ -30,6 +63,24 @@ local function shipped(name, label)
     if l.items and label == l.items[name] or l.zexframework and label == l.zexframework['account_' .. name] then return true end
   end
   return false
+end
+
+-- The database wins: who changes a weight in the file of a resource must know that nothing will happen. Said once per item.
+local told = {}
+local function tellDifferences()
+  local l = {}
+  for name, d in pairs(requests) do
+    local i = I.list[name]
+    for _, key in ipairs({ 'weight', 'max', 'stack' }) do
+      if i and not told[name .. key] and i[key] ~= d[key] then
+        told[name .. key] = true
+        l[#l + 1] = ('%s, %s: %d (its resource: %d)'):format(name, key, i[key], d[key])
+      end
+    end
+  end
+  table.sort(l)
+  if #l == 0 then return end
+  print(('^3The table zex_items keeps its own values. Change them there, then /zexreload:^7 %s%s'):format(table.concat(l, '; ', 1, math.min(#l, 8)), #l > 8 and (' and %d more'):format(#l - 8) or ''))
 end
 
 function I.Reload()
@@ -55,6 +106,7 @@ function I.Reload()
     }
   end
   I.list, before = new, nil
+  tellDifferences()
   if #old > 0 then Database.Transaction(old) end
   return true
 end
@@ -78,6 +130,7 @@ if not ZEX.Module('items') then
   local M = ZEX.Players.Methods
   for _, name in ipairs({ 'RegisterItem', 'RegisterUsableItem', 'RegisterStash' }) do ZEX.Publish(name, off) end
   ZEX.Publish('GetStash', function() return nil end)
+  ZEX.Publish('HasStashes', function() return false, 'Config.Modules.items is off' end)
   ZEX.Publish('GetItems', function() return {} end)
   ZEX.Publish('GetDrops', function() return {} end)
   ZEX.Publish('GetItemSettings', function() return nil end)
@@ -100,8 +153,42 @@ if not ZEX.Module('items') then
         return table.unpack(r, 1, r.n)
       end
     end
+    -- Can it open a stash? true, or false and why. Each of the two is called for the player 0 and a stash without a name.
+    ZEX.Publish('HasStashes', function()
+      if GetResourceState(theirs) ~= 'started' then return false, theirs .. ' (Config.Resources.Inventory) is not running' end
+      local missing, other = {}, exports[theirs]
+      for name, call in pairs({ RegisterStash = function() return other:RegisterStash('', {}) end, OpenStash = function() return other:OpenStash(0, '') end }) do
+        local ok, problem = pcall(call)
+        if not ok and tostring(problem):find(('No such export %s in resource %s'):format(name, theirs), 1, true) then missing[#missing + 1] = name end
+      end
+      table.sort(missing)
+      if #missing > 0 then return false, ('%s (Config.Resources.Inventory) does not have these exports: %s'):format(theirs, table.concat(missing, ', ')) end
+      return true
+    end)
+    -- For ZEX.GetInventory() of the client: their list, or { items = list } when they only give the items.
+    ZEX.RegisterServerCallback('zex:items:theirs', function(src)
+      local p = ZEX.GetPlayer(src)
+      local content = p and p.getInventory() or {}
+      return content.items and content or { items = content }
+    end)
   end
   function I.Reload() return true end
+  -- Said once the server is up, not when a player first needs it. There is no way to ask if an export is there: each one is
+  -- called for the player 0, who does not exist, and for 0 items.
+  if theirs ~= '' then
+    SetTimeout(10000, function()
+      if GetResourceState(theirs) ~= 'started' then return pass('GetItemCount', 0, '') end
+      local missing = {}
+      for _, name in ipairs({ 'AddItem', 'RemoveItem', 'GetItemCount', 'CanCarryItem', 'GetInventory' }) do
+        local other = exports[theirs]
+        local ok, why = pcall(function() return other[name](other, 0, '', 0) end)
+        if not ok and tostring(why):find(('No such export %s in resource %s'):format(name, theirs), 1, true) then missing[#missing + 1] = name end
+      end
+      if #missing > 0 then
+        print(('^3%s (Config.Resources.Inventory) does not have these exports: %s. What needs them will not work: README.md, "Another inventory".^7'):format(theirs, table.concat(missing, ', ')))
+      end
+    end)
+  end
   return
 end
 
@@ -119,9 +206,10 @@ ZEX.Publish('RegisterItem', function(name, d)
     if d[key] ~= nil and not whole(d[key]) then return no(key .. ' must be a whole number') end
   end
   if d.bag and (type(d.bag) ~= 'table' or not whole(d.bag.slots, 200) or not whole(d.bag.weight)) then return no('write bag = { slots = …, weight = … }, 200 slots at most') end
+  if d.gameName ~= nil and (type(d.gameName) ~= 'string' or not d.gameName:find('^[%l%d_]+$')) then return no('gameName must be a name of the game, in small letters') end
   requests[name] = {
     name = name, label = ZEX.CleanText(d.label or '', 64), weight = d.weight or 0, max = d.max or 0, stack = d.stack or 0,
-    model = d.model and ZEX.CleanText(d.model, 64) or nil, bag = d.bag and { slots = d.bag.slots, weight = d.bag.weight } or nil,
+    model = d.model and ZEX.CleanText(d.model, 64) or nil, bag = d.bag and { slots = d.bag.slots, weight = d.bag.weight } or nil, gameName = d.gameName,
   }
   count = count + 1
   if not I.list[name] then

@@ -7,7 +7,7 @@ Every command and who has it when the server is new. To turn one off, rename it 
 `<…>` is needed, `[…]` can be left out. `<player>`: their number (`/id`), `#` and the number of their character, or `me`. For the money, the
 job and the rank, the player can be away: `#45` or `license:…`.
 
-<!-- Written by zex/outils/page_commandes.py from config.commands.lua -->
+<!-- Written from config.commands.lua -->
 
 ## Players
 
@@ -16,6 +16,8 @@ job and the rank, the player can be away: `#45` or `license:…`.
 | `/id [player]` | see your number | everyone |
 | `/help [command]` | the commands you can use | everyone |
 | `/nametag` | hide or show the names, for yourself | everyone |
+| `/floor [floor]` | the elevator: go to this floor, or call it | everyone |
+| `/elevator` | the line of this elevator, for config.lua | admin, superadmin, owner |
 | `/players` | list of players | admin, superadmin, owner |
 | `/kick <player> [reason]` | remove a player from the server | admin, superadmin, owner |
 | `/ban <player> <duration> <reason>` | ban a player | admin, superadmin, owner |
@@ -65,7 +67,7 @@ job and the rank, the player can be away: `#45` or `license:…`.
 | Command | What it does | Who |
 |---|---|---|
 | `/items` | see your items | everyone |
-| `/giveitem <player> <item> [count]` | give an item | admin, superadmin, owner |
+| `/giveitem <player> <item> [count]` | give an item, or a weapon by its game name | admin, superadmin, owner |
 | `/removeitem <player> <item> [count]` | take an item | admin, superadmin, owner |
 | `/clearinventory <player>` | remove every item of a player, not the money | superadmin, owner |
 
@@ -77,6 +79,7 @@ job and the rank, the player can be away: `#45` or `license:…`.
 | `/revive [player]` | get a dead player up | admin, superadmin, owner |
 | `/god` | take no more damage | admin, superadmin, owner |
 | `/noclip` | fly through walls, unseen | **off**; then admin, superadmin, owner |
+| `/watch [player]` | watch a player, unseen; alone: go back | admin, superadmin, owner |
 | `/freeze <player>` | hold a player still, or let them go | admin, superadmin, owner |
 | `/kill <player>` | kill a player | superadmin, owner |
 
@@ -119,4 +122,4 @@ job and the rank, the player can be away: `#45` or `license:…`.
 
 A line with the name of one of the first three in `config.commands.lua` comes before what the script says.
 
-**Without `zexframework`**, the chat has its own `/clearall`, `/annonce <text>` and `/say <text>`, given by the ACE `command.<name>` of `server.cfg`. With it, they are not there: `/clearall` and `/announce` above replace them.
+**Without `zexframework`**, the chat has its own `/clearall`, `/announce <text>` and `/say <text>`, given by the ACE `command.<name>` of `server.cfg`. With it, they are not there: `/clearall` and `/announce` above replace them.

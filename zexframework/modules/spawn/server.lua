@@ -40,7 +40,7 @@ function ZEX.PlaceArrival(src, record)
   local dead = ZEX.Death.Place(src)   -- they left dead: they come back where they fell
   local last = Config.LastPosition and record and record.position
   local p = dead or ZEX.Place(last) or Config.Start
-  -- They left in the air: SixM looks for the ground below. An older one: the last ground they had, else the arrival point.
+  -- They left in the air: ZexM looks for the ground below. An older one: the last ground they had, else the arrival point.
   local safe = not dead and last and last.air and (ZEX.Place(last.ground) or Config.Start) or nil
   arrivals[src] = { at = p, start = p == Config.Start }
   local first = not record or record.isNew == true

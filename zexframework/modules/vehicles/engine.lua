@@ -1,7 +1,7 @@
--- The top speed and the engine of the vehicles: Config.Vehicles. Everything SixM can do for this is only called here, and
--- an older SixM simply does not do it.
+-- The top speed and the engine of the vehicles: Config.Vehicles. Everything ZexM can do for this is only called here, and
+-- an older ZexM simply does not do it.
 --
--- SixM keeps these settings with the vehicle of the world: out of a garage, it is new. So every vehicle is looked at
+-- ZexM keeps these settings with the vehicle of the world: out of a garage, it is new. So every vehicle is looked at
 -- every two seconds, and only the ones that differ are set. A setting of 1.0 is never set: another script can do it.
 --   ZEX.ModelKey('sultan')                          the code of a model, as in SixM.GetNetworkVehicle(id).model
 --   ZEX.SetEngineBlocked(network id, reason, on)    it cannot start while one reason is left: 'fuel', 'alarm'…
@@ -107,5 +107,5 @@ if SixM and SixM.GetNetworkVehicles and (SixM.SetVehicleSpeedMultiplier or SixM.
     end
   end)
 else
-  if C.Speed ~= 1 or C.EngineDamage ~= 1 or #C.Models > 0 then print('^3Config.Vehicles: this version of SixM cannot change the speed nor the engine of the vehicles yet^7') end
+  if C.Speed ~= 1 or C.EngineDamage ~= 1 or #C.Models > 0 then print('^3Config.Vehicles: this version of ZexM cannot change the speed nor the engine of the vehicles yet^7') end
 end

@@ -14,7 +14,7 @@ local ready = {}         -- player id → since when their scripts run
 Players.inGame = {}      -- player id → true: their character is in the world
 local LONGEST = 300      -- seconds: after that, the server no longer waits for their game to say it
 
--- The license comes from the SixM account of the player.
+-- The license comes from the ZexM account of the player.
 function Players.Identifier(src)
   for _, id in ipairs(GetPlayerIdentifiers(src) or {}) do
     if id:sub(1, 8) == 'license:' then return id end
@@ -189,6 +189,20 @@ local function sendAll(s)
   for _, f in ipairs(Players.OnClient) do f(s) end
 end
 
+-- Their record, once nobody plays it any more. Someone cut off who comes back at once: the engine closes their old connection
+-- when their new game arrives, and that leaving is written in the record first. Usually there is nothing to wait for.
+-- nil if the database did not answer; nil and true if the other one is still there.
+local LEAVING = 20000   -- ms: more than the silence after which the engine counts a player as gone (15 s)
+local function freeRecord(s)
+  local limit = GetGameTimer() + LEAVING
+  while true do
+    local r = recordOf(s.identifier, s.name)   -- asked again each time: once written, it may have left the memory
+    if not r or not r.session or sessions[s.src] ~= s then return r end
+    if GetGameTimer() > limit then return nil, true end
+    Wait(100)
+  end
+end
+
 -- Opens the session of a player who is here. Nothing if it is already loaded or without a database.
 local function load(src)
   if not Database.ready or sessions[src] or not DoesPlayerExist(src) then return end
@@ -200,18 +214,18 @@ local function load(src)
   local s = { src = src, identifier = id, name = shortName(src) }
   sessions[src] = s   -- taken before waiting for the database: two requests do not make two sessions
 
-  local r = recordOf(id, s.name)
+  local r, taken = freeRecord(s)
   if sessions[src] ~= s then   -- left while it was loading
     if r then S.Forget(r) end
     return
   end
+  if taken then   -- two at once on the same record: never
+    sessions[src] = nil
+    return DropPlayer(src, T('already_here'))
+  end
   if not r then
     sessions[src] = nil
     return SetTimeout(5000, function() load(src) end)
-  end
-  if r.session then
-    sessions[src] = nil
-    return DropPlayer(src, T('already_here'))
   end
   r.session, s.record = s, r
   s.object = ZEX.Protect(s, Fields, Methods)
@@ -303,8 +317,11 @@ AddEventHandler('playerConnecting', function(name, refuse)
   if not Config.JoinWithoutDatabase and not Database.ready then refuse(Database.Refusal(name)); return CancelEvent() end
   local id = Players.Identifier(src)
   if not id then refuse(T('no_identity')); return CancelEvent() end
+  -- The same player who comes back before the server saw them leave: let in, their old connection closes when their game
+  -- arrives. Another name on the same license (a server without accounts): two players, and only one can have the record.
   local r = records[id]
-  if r and r.session and r.session.src ~= src and DoesPlayerExist(r.session.src) then
+  local other = r and r.session and r.session.src
+  if other and other ~= src and DoesPlayerExist(other) and GetPlayerName(other) ~= name then
     refuse(T('already_here'))
     CancelEvent()
   end
@@ -331,7 +348,10 @@ RegisterNetEvent('zex:ready', function()
   TriggerClientEvent('zex:settings', src, {
     language = Config.Language, texts = ZEX.PlayerTexts(),
     notify = Config.Notify, resources = ZEX.Resources(), accent = Config.Notify.Accent,
+    waypoint = ZEX.Module('waypoint') == true,
     nametags = ZEX.NameTags and ZEX.NameTags() or nil,
+    elevators = ZEX.Elevators and ZEX.Elevators(src) or nil,
+    mapnames = ZEX.MapNames(src),
     -- Nothing will place them: ZEX does not do it, or they were playing before this start of ZEX.
     arrived = not ZEX.Module('spawn') or newcomers[src] == nil,
   })
@@ -391,6 +411,9 @@ ZEX.Publish('GetPlayerCoords', function(src)
   return p, GetEntityHeading(ped)
 end)
 
+-- Hidden from the others by /watch or /noclip: a script must not pick them as the closest player.
+ZEX.Publish('IsUnseen', function(src) return ZEX.HasUnseen ~= nil and ZEX.HasUnseen(tonumber(src)) end)
+
 -- The server orders the move: it is not taken for cheating.
 ZEX.Publish('Teleport', function(src, x, y, z, h)
   SixM.TeleportPlayer(src, x + 0.0, y + 0.0, z + 0.0)
@@ -424,7 +447,8 @@ end
 -- air: they were flying or falling, there is no ground there. ground is then the last place that had some.
 function Players.ReadPosition(s)
   if not s.inGame then return end
-  local p, old = Players.Where(s.src), s.record.position
+  local from = ZEX.WatchedFrom and ZEX.WatchedFrom(s.src)   -- /watch: where they really are, not on the player they watch
+  local p, old = from and { x = from.x, y = from.y, z = from.z, h = from.h } or Players.Where(s.src), s.record.position
   if not p then return end
   p.air = inAir(s, p.z) or nil
   if old and old.air == p.air and #(vector3(old.x, old.y, old.z) - vector3(p.x, p.y, p.z)) < 1.0 then return end

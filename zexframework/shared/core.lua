@@ -14,6 +14,21 @@ function ZEX.Copy(v)
   return c
 end
 
+-- How many letters to change, add or remove to go from one name to the other.
+function ZEX.LettersApart(a, b)
+  local row = {}
+  for j = 0, #b do row[j] = j end
+  for i = 1, #a do
+    local corner = row[0]
+    row[0] = i
+    for j = 1, #b do
+      local same = a:byte(i) == b:byte(j) and 0 or 1
+      corner, row[j] = row[j], math.min(row[j] + 1, row[j - 1] + 1, corner + same)
+    end
+  end
+  return row[#b]
+end
+
 -- The texts ---------------------------------------------------------------------------------------
 --
 -- locales/<language>.lua holds the texts of every ZEX script, one part per script. The server reads the

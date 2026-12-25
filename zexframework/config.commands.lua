@@ -18,6 +18,8 @@ Config.Commands = {
   id            = { enabled = true, name = 'id',            access = 'everyone'                          },   -- see your number
   help          = { enabled = true, name = 'help',          access = 'everyone'                          },   -- the commands you can use
   nametag       = { enabled = true, name = 'nametag',       access = 'everyone'                          },   -- hide or show the names, for yourself
+  floor         = { enabled = true, name = 'floor',         access = 'everyone'                          },   -- the elevator: go to this floor, or call it
+  elevator      = { enabled = true, name = 'elevator',      access = { 'admin', 'superadmin', 'owner' }  },   -- the line of this elevator, for config.lua
   players       = { enabled = true, name = 'players',       access = { 'admin', 'superadmin', 'owner' }  },   -- list of players
   kick          = { enabled = true, name = 'kick',          access = { 'admin', 'superadmin', 'owner' }  },   -- remove a player from the server
   ban           = { enabled = true, name = 'ban',           access = { 'admin', 'superadmin', 'owner' }  },   -- ban a player
@@ -55,7 +57,7 @@ Config.Commands = {
 
   -- Items
   items         = { enabled = true, name = 'items',         access = 'everyone'                          },   -- see your items
-  giveitem      = { enabled = true, name = 'giveitem',      access = { 'admin', 'superadmin', 'owner' }  },   -- give an item
+  giveitem      = { enabled = true, name = 'giveitem',      access = { 'admin', 'superadmin', 'owner' }  },   -- give an item, or a weapon by its game name
   removeitem    = { enabled = true, name = 'removeitem',    access = { 'admin', 'superadmin', 'owner' }  },   -- take an item
   clearinventory = { enabled = true, name = 'clearinventory', access = { 'superadmin', 'owner' }         },   -- remove every item of a player, not the money
 
@@ -65,6 +67,7 @@ Config.Commands = {
   god           = { enabled = true, name = 'god',           access = { 'admin', 'superadmin', 'owner' }  },   -- take no more damage
   -- Off on a new server. To turn /noclip on, write enabled = true below: only the ranks listed can use it. Then restart the server.
   noclip        = { enabled = false, name = 'noclip',        access = { 'admin', 'superadmin', 'owner' }  },   -- fly through walls, unseen
+  watch         = { enabled = true, name = 'watch',         access = { 'admin', 'superadmin', 'owner' }  },   -- watch a player, unseen; alone: go back
   freeze        = { enabled = true, name = 'freeze',        access = { 'admin', 'superadmin', 'owner' }  },   -- hold a player still, or let them go
   kill          = { enabled = true, name = 'kill',          access = { 'superadmin', 'owner' }           },   -- kill a player
 

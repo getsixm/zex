@@ -1,10 +1,10 @@
--- zexframework: the SixM framework. Your settings: config.lua and config.commands.lua.
+-- zexframework: the ZexM framework. Your settings: config.lua and config.commands.lua.
 fx_version 'cerulean'
 game 'gta6'
 lua54 'yes'
 
 name 'zexframework'
-description 'The SixM framework: players, money, ranks, bans, jobs, items, commands, notifications, spawn, death, hunger and thirst'
+description 'The ZexM framework: players, money, ranks, bans, jobs, items, commands, notifications, spawn, death, hunger and thirst'
 version '0.9.0'
 
 dependency 'zex_sql'
@@ -23,6 +23,7 @@ server_scripts {
   'server/notify.lua',
   'server/callbacks.lua',
   'server/players.lua',
+  'server/mapname.lua',
   'server/outage.lua',
   'server/history.lua',
   'server/access.lua',
@@ -36,20 +37,30 @@ server_scripts {
   'modules/instances/server.lua',
   'modules/items/registry.lua',
   'modules/items/inventory.lua',
+  'modules/items/players.lua',
+  'modules/items/ground.lua',
+  'modules/items/vehicles.lua',
+  'modules/items/stashes.lua',
   'modules/items/server.lua',
   'modules/death/server.lua',
   'modules/spawn/server.lua',
   'modules/status/server.lua',
   'server/commands.lua',
+  'modules/commands/vehicle_names.lua',
   'modules/commands/vehicles.lua',
   'modules/commands/server.lua',
   'modules/commands/staff.lua',
+  'modules/commands/watch.lua',
   'modules/jobs/boss.lua',
   'modules/licenses/server.lua',
   'modules/bills/server.lua',
   'modules/characters/server.lua',
   'modules/nametags/server.lua',
+  'modules/waypoint/server.lua',
+  'modules/elevators/server.lua',
+  'modules/doors/server.lua',
   'modules/panel/server.lua',
+  'modules/api/server.lua',
   'server/start.lua',
   'server/versions.lua',
 }
@@ -59,9 +70,11 @@ client_scripts {
   'client/notify.lua',
   'client/interact.lua',
   'client/target.lua',
+  'client/menu.lua',
   'client/player.lua',
   'client/callbacks.lua',
   'client/blips.lua',
+  'client/mapname.lua',
   'modules/items/client.lua',
   'modules/death/client.lua',
   'modules/spawn/client.lua',
@@ -70,6 +83,9 @@ client_scripts {
   'modules/cuffs/client.lua',
   'modules/commands/client.lua',
   'modules/nametags/client.lua',
+  'modules/waypoint/client.lua',
+  'modules/elevators/client.lua',
+  'modules/doors/client.lua',
 }
 
-files { 'import.lua' }
+files { 'import.lua', 'style/pose.css', 'style/matiere.css', 'style/fonts/*' }

@@ -111,13 +111,40 @@ end
 AddEventHandler('zex:onArrive', function() arrived = true end)
 ZEX.Publish('HasArrived', function() return arrived and not GetIsLoadingScreenActive() and ZEX.IsPlaced() end)
 
--- The height of the ground below a place, false if there is none, nil if this SixM does not say.
+-- The height of the ground below a place, false if there is none, nil if this ZexM does not say.
 function ZEX.GroundBelow(p)
   local found, z = GetGroundZFor_3dCoord(p.x, p.y, p.z + 0.5, false)
   if found == false then found, z = GetGroundZFor_3dCoord(p.x, p.y, p.z + 2.0, false) end   -- their feet are in a slope
   if type(found) ~= 'boolean' then return nil end
   return found and type(z) == 'number' and z
 end
+
+-- Moved far away, the ground comes after them: let go at once, they fall through the map. They are held until it is there, 8 s at most.
+-- ZEX.HoldForGround(from, to): right after the move. True when they are held; then ZEX.WaitForGround() waits and lets them go.
+-- ZEX.LetGo(): at once (a new death: a frozen body cannot fall).
+local FAR, NO_GROUND = 100.0, 8000   -- metres; milliseconds
+local holding   -- the character held
+function ZEX.LetGo()
+  if not holding then return end
+  if DoesEntityExist(holding) then FreezeEntityPosition(holding, false) end
+  holding = nil
+end
+function ZEX.HoldForGround(from, to)
+  local x, y = to.x - from.x, to.y - from.y
+  if x * x + y * y < FAR * FAR then return false end
+  ZEX.LetGo()
+  holding = PlayerPedId()
+  FreezeEntityPosition(holding, true)
+  return true
+end
+function ZEX.WaitForGround()
+  local mine, stop = holding, GetGameTimer() + NO_GROUND
+  while mine and holding == mine and HasCollisionLoadedAroundEntity(mine) ~= true and GetGameTimer() < stop do Wait(50) end
+  if holding == mine then ZEX.LetGo() end
+end
+AddEventHandler('onClientResourceStop', function(resource)
+  if resource == GetCurrentResourceName() then ZEX.LetGo() end
+end)
 
 -- The server keeps where they leave: is there ground just below? A roof or a bridge is ground. Told when it changes.
 local ON_FOOT, IN_VEHICLE = 3.0, 8.0   -- metres, from the middle of the character or of the vehicle

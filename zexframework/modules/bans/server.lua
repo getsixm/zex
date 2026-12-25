@@ -1,4 +1,4 @@
--- The bans. They are on the license of the SixM account, never on an address or a computer.
+-- The bans. They are on the license of the ZexM account, never on an address or a computer.
 --
 --   ZEX.Ban(who, duration, reason, by)   who: a player number or a license. duration: '30m', '12h', '7d', 'perm'.
 --                                        by: the player who asks, optional; their rank is then checked.
@@ -8,7 +8,7 @@
 -- Ban and Unban wait for the database: call them in a thread.
 --
 -- Table zex_bans: one line per ban, kept for ever. ends_at = 0: for good. lifted_at = 0: not lifted.
--- The current ones are also kept here: SixM wants the answer at once when a player connects. The end is
+-- The current ones are also kept here: ZexM wants the answer at once when a player connects. The end is
 -- checked at that moment, nothing runs meanwhile.
 local Database, R, H, T = ZEX.Database, ZEX.Ranks, ZEX.History, ZEX.Text
 local ON = ZEX.Module('bans')
@@ -19,7 +19,7 @@ local known = false  -- the table has been read once
 local working = {}   -- license → true: being written
 local changes = 0    -- a reading that started before a change is too old
 
--- SixM keeps a copy of the current bans: it refuses with it while ZEX is stopped (an update, a restart).
+-- ZexM keeps a copy of the current bans: it refuses with it while ZEX is stopped (an update, a restart).
 local function changed()
   if BansChanged then BansChanged() end
 end
@@ -181,11 +181,11 @@ function B.Lift(number, by, from)
   return true, b
 end
 
--- Called once, when the table has been read: from then on, ZEX is the only list of bans of the server. SixM
+-- Called once, when the table has been read: from then on, ZEX is the only list of bans of the server. ZexM
 -- (the panel, BanPlayer, UnbanPlayer, GetBans) goes through it, and gives it the bans of bans.json, once.
 function B.Announce()
-  if not ON or not RegisterPanelFramework then return end
-  RegisterPanelFramework {
+  if not RegisterPanelFramework then return end
+  local panel = not ON and { title = 'ZEX' } or {   -- without the bans of ZEX: ZexM keeps its own
     title = 'ZEX',
     bans = B.List,
     ban = function(license, duration, reason, by)
@@ -198,6 +198,8 @@ function B.Announce()
       return ok, not ok and why or nil
     end,
   }
+  for name, f in pairs(ZEX.PanelAnswers or {}) do panel[name] = f end
+  RegisterPanelFramework(panel)
 end
 
 -- A player number or a license → license.

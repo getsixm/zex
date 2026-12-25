@@ -17,7 +17,7 @@ RegisterNetEvent('zex:status', function(l)
 end)
 RegisterNetEvent('zex:statusRules', function(r) rules = r end)
 
--- What the game did not take off: SixM may only know "full" and "none". Once it is more than what is left, it ends there.
+-- What the game did not take off: ZexM may only know "full" and "none". Once it is more than what is left, it ends there.
 local owed = 0
 local function hurt(percent)
   local ped = PlayerPedId()

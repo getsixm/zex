@@ -17,10 +17,7 @@ ZEX.Society = Society
 local accounts = {}   -- job → unit { key, job, balance, rev, written, moves }
 local loaded = false
 
-local function whole(n)
-  n = type(n) == 'number' and math.tointeger(n)
-  return n and n >= 0 and n <= Config.MaxMoney and n or nil
-end
+local function whole(n) return ZEX.Whole(n, 0, Config.MaxMoney) end
 
 local function queries(u, l)
   l[#l + 1] = { [[INSERT INTO zex_society (job, amount, rev) VALUES (?, ?, ?)

@@ -40,15 +40,17 @@ local function comeDown(c)
   if not ok then print(('^1arrival camera: %s^7'):format(tostring(err))) end
 end
 
--- While loading, SixM puts the player at the point it received. In the world, they are moved.
--- p.safe: p is in the air. A SixM with SetArrivalPointInAir looks for the ground below, and takes p.start if there is none.
+-- While loading, ZexM puts the player at the point it received. In the world, they are moved.
+-- p.safe: p is in the air. A ZexM with SetArrivalPointInAir looks for the ground below, and takes p.start if there is none.
 -- An older one gets p.safe, the last ground they had.
 local function place(p)
   local to = p.safe or p
   if ZEX.InWorld() or not SixMSetArrivalPoint then
     local ped = PlayerPedId()
+    local from = GetEntityCoords(ped)
     SetEntityCoords(ped, to.x, to.y, to.z, false, false, false, false)
     SetEntityHeading(ped, to.h or 0.0)
+    if ZEX.HoldForGround(from, to) then ZEX.WaitForGround() end
   else
     local s = p.start or p
     if p.safe and SixM.SetArrivalPointInAir and SixM.SetArrivalPointInAir(p.x, p.y, p.z, p.h or 0.0, s.x, s.y, s.z, s.h or 0.0) then return end
@@ -57,7 +59,7 @@ local function place(p)
 end
 
 -- No ground at the place, or they fall: the server is told, and puts them at the arrival point. Until 10 seconds after the
--- arrival. A SixM that looks for the ground does it alone behind the loading screen.
+-- arrival. A ZexM that looks for the ground does it alone behind the loading screen.
 local NO_GROUND, WATCH = 30000, 10000
 local current, landed, entered   -- entered: where they were when they entered the world
 local function watch(p)

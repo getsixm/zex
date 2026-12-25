@@ -2,7 +2,7 @@
 if not ZEX.Module('commands') then return end
 local T = ZEX.Text
 local answer, add = ZEX.Answer, ZEX.Command
-local TARGET = { name = 'player', type = 'player', act = true, hint = 'player' }
+local TARGET = { name = 'player', type = 'player', act = 'any', hint = 'player' }
 
 -- /help: the commands this player can use. /help car: how to write it.
 add('help', function(src, args)
@@ -17,16 +17,33 @@ add('help', function(src, args)
   local names = {}
   for i, c in ipairs(l) do names[i] = '/' .. c.name end
   local text = T('your_commands', table.concat(names, '  '))
-  -- A long list: in the chat, it can be read again.
-  if src ~= 0 and GetResourceState('chat') == 'started' then return TriggerClientEvent('chat:addMessage', src, { args = { text } }) end
-  answer(src, text)
+  ZEX.AnswerLong(src, text)
 end, { { name = 'command', optional = true, hint = 'command' } })
 
 -- Done by the game of the player, which can be modified: a help for the staff, not a protection.
 local frozen, flying = {}, {}
+
+-- Unseen by the others, and free to go anywhere: /noclip and /watch, each with its own reason. It ends with the last one.
+local unseen = {}   -- id → { reason = true }
+function ZEX.Unseen(src, reason, yes)
+  local l = unseen[src] or {}
+  l[reason] = yes or nil
+  unseen[src] = next(l) and l or nil
+  if SixM.SetPlayerAuthority then SixM.SetPlayerAuthority(src, 'all', unseen[src] and 0 or 5) end
+  if SixM.HidePlayer then SixM.HidePlayer(src, unseen[src] ~= nil) end   -- a ZexM without it: only their own game hides them
+end
+function ZEX.HasUnseen(src) return unseen[src] ~= nil end
 AddEventHandler('playerDropped', function()
   local src = tonumber(source)
-  frozen[src], flying[src] = nil, nil
+  frozen[src], flying[src], unseen[src] = nil, nil, nil
+end)
+
+-- ZEX stops: nobody flies nor hides any more, the server trusts no fast move.
+AddEventHandler('onResourceStop', function(name)
+  if name ~= GetCurrentResourceName() then return end
+  local l = unseen
+  unseen = {}
+  for src, reasons in pairs(l) do for reason in pairs(reasons) do ZEX.Unseen(src, reason, false) end end
 end)
 
 add('freeze', function(src, args)
@@ -41,13 +58,16 @@ add('kill', function(src, args)
   answer(src, T('done'), 'success')
 end, { TARGET })
 
--- The server accepts their fast moves as long as it lasts.
+local function fly(src, yes)
+  flying[src] = yes or nil
+  ZEX.Unseen(src, 'noclip', flying[src])
+  TriggerClientEvent('zex:do', src, 'noclip', flying[src] == true)
+end
 add('noclip', function(src)
   if src == 0 then return answer(src, T('in_game_only'), 'error') end
-  flying[src] = not flying[src] or nil
-  if SixM.SetPlayerAuthority then SixM.SetPlayerAuthority(src, 'all', flying[src] and 0 or 5) end
-  TriggerClientEvent('zex:do', src, 'noclip', flying[src] == true)
+  fly(src, not flying[src])
 end)
+AddEventHandler('zex:groupChanged', function(src) if flying[src] and not ZEX.MayUse(src, 'noclip') then fly(src, false) end end)
 
 if ZEX.Module('items') then
   add('clearinventory', function(src, args)

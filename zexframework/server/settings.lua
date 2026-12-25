@@ -10,15 +10,17 @@ local DEFAULTS = {
   Owners = {},
   Start = HOME,
   StartMoney = { money = 500, bank = 5000 },
-  Death = { Mode = 'spot', Places = {}, KeyAfter = 3, AutoAfter = 0, NoScreenAfter = 30, Key = 38, WarnAfter = 120 },
-  Modules = { money = true, jobs = true, items = true, spawn = true, death = true, commands = true, notify = true, interact = true, bans = true, nametags = false, status = true, vehicles = true, licenses = true, bills = true },
+  Death = { Mode = 'spot', Places = {}, KeyAfter = 3, AutoAfter = 0, NoScreenAfter = 30, Black = 2.5, Key = 38, WarnAfter = 120 },
+  Modules = { money = true, jobs = true, items = true, spawn = true, death = true, commands = true, notify = true, interact = true, bans = true, nametags = false, status = true, vehicles = true, licenses = true, bills = true, waypoint = true, elevators = true },
   Notify = { Position = 'minimap', Max = 5, Accent = '#cf1236' },   -- Max: at the same time, the oldest leave first
   Resources = { Notify = 'zex_notify', Interact = 'zex_interact', Target = 'zex_target', Death = 'zex_death', Inventory = '', Character = 'zex_character' },   -- who does it; '': nobody
-  NameTags = { Show = 'character', Distance = 12, Max = 8 },        -- metres, and the most names on the screen
+  NameTags = { Show = 'character', Distance = 12, Max = 8, CanHide = true },   -- metres, the most names on the screen, /nametag
+  Elevators = {},              -- names and accesses of the floors: modules/elevators/server.lua
   -- Hunger and thirst, out of 100: lost per minute, % of health lost at 0 every DamageEvery seconds, given back after death.
   Status = { Hunger = { Enabled = true, PerMinute = 0.8, Damage = 5 }, Thirst = { Enabled = true, PerMinute = 1.2, Damage = 5 }, DamageEvery = 30, AfterDeath = 50, Regen = 1, RegenEvery = 10, RegenAbove = 50 },
 
   PlayerBlips = false,         -- true: a point for each other player, on the map and the minimap
+  MapName = 'character',       -- the name of a player on the map, theirs and the others': 'character' or 'account'
   Texts = {},                  -- your words in place of some texts: server/texts.lua
   LastPosition = true,         -- false: players always come back to Config.Start
   Camera = 'always',           -- the sky camera on arrival: 'always', 'new' players only or 'never'
@@ -49,7 +51,8 @@ local DEFAULTS = {
   WeatherSeconds = 30,         -- how long the sky takes to change with /weather
 
   OwnerCanDoAll = false,       -- true: the owner has every command, even without being written
-  RankOrder = { 'owner', 'superadmin', 'admin' },   -- you only act on players below you
+  RankOrder = { 'owner', 'superadmin', 'admin' },   -- you only kick and ban players below you
+  StrictRanks = false,         -- true: the same for every staff command
   CommandsPer10s = 10,         -- per player; the next ones are ignored
   StaffHistory = true,         -- keep staff commands and refusals (table zex_admin_log)
   StaffHistoryDays = 0,        -- 0: for ever
@@ -96,28 +99,33 @@ function ZEX.SayMistake(file, path, text)
 end
 function ZEX.Mistakes() return mistakes end
 
--- How many letters to change to go from a to b.
-local function distance(a, b)
-  local before = {}
-  for j = 0, #b do before[j] = j end
-  for i = 1, #a do
-    local here = { [0] = i }
-    for j = 1, #b do
-      here[j] = math.min(before[j] + 1, here[j - 1] + 1, before[j - 1] + (a:byte(i) == b:byte(j) and 0 or 1))
-    end
-    before = here
-  end
-  return before[#b]
-end
-
 -- ' Did you mean "…"?': the closest known name, if it is really close.
 function ZEX.Closest(name, known)
   local chosen, best = nil, 3
   for k in pairs(known) do
-    local d = type(k) == 'string' and distance(tostring(name):lower(), k:lower()) or 9
+    local d = type(k) == 'string' and ZEX.LettersApart(tostring(name):lower(), k:lower()) or 9
     if d < best then chosen, best = k, d end
   end
   return chosen and (' Did you mean "%s"?'):format(chosen) or ''
+end
+
+-- The names to propose for an unknown one, three at most: one or two letters away, else those that contain the word.
+function ZEX.Near(name, known)
+  local l, word = {}, tostring(name):lower():sub(1, 64)
+  local whole = word
+  for _, k in ipairs(known) do
+    local d = ZEX.LettersApart(word, k:lower())
+    if d < 3 then l[#l + 1] = { d, k } end
+  end
+  if #l == 0 then
+    word = word:gsub('^weaponspec_', ''):gsub('^weapon_', '')
+    for _, k in ipairs(known) do
+      if #word >= 3 and k:lower():find(word, 1, true) then l[#l + 1] = { #k + (k:lower():find(whole, 1, true) and 0 or 100), k } end
+    end
+  end
+  table.sort(l, function(a, b) return a[1] < b[1] or a[1] == b[1] and a[2] < b[2] end)
+  for i = 1, #l do l[i] = i <= 3 and l[i][2] or nil end
+  return l
 end
 
 -- What each setting accepts -------------------------------------------------------------------------
@@ -151,15 +159,18 @@ local RULES = {
       if type(l) ~= 'table' then return 'a list of places' end
       for _, p in pairs(l) do if point(p) then return 'places like ' .. POINT end end
     end,
-    KeyAfter = { 0, 86400 }, AutoAfter = { 0, 86400 }, NoScreenAfter = { 0, 86400 }, Key = { 0, 400 }, WarnAfter = { 10, 86400 },
+    KeyAfter = { 0, 86400 }, AutoAfter = { 0, 86400 }, NoScreenAfter = { 0, 86400 }, Black = { 0, 10 }, Key = { 0, 400 }, WarnAfter = { 10, 86400 },
   },
   Notify = { Position = { 'minimap', 'top-right', 'top-left', 'bottom-right', 'bottom-left' }, Max = { 1, 20 },
     Accent = function(v) if type(v) ~= 'string' or not v:match('^#%x%x%x%x%x%x$') then return 'a colour like \'#cf1236\'' end end },
   Resources = { Notify = resource, Interact = resource, Target = resource, Death = resource, Inventory = resource, Character = resource },
   NameTags = { Show = { 'character', 'id', 'name' }, Distance = { 1, 100 }, Max = { 1, 32 } },
   Status = { Hunger = { PerMinute = { 0, 100 }, Damage = { 0, 100 } }, Thirst = { PerMinute = { 0, 100 }, Damage = { 0, 100 } }, DamageEvery = { 5, 3600 }, AfterDeath = { -1, 100 }, Regen = { 0, 100 }, RegenEvery = { 5, 3600 }, RegenAbove = { 0, 100 } },
+  -- Read by modules/elevators/server.lua, line by line: a floor with a mistake stays closed.
+  Elevators = function(l) if type(l) ~= 'table' then return 'a list between { }' end end,
   Texts = function(l) if type(l) ~= 'table' then return 'a list between { }' end end,
   Camera = { 'new', 'always', 'never' },
+  MapName = { 'character', 'account' },
   CameraSteps = function(l)
     local wanted = 'two heights or more, from the highest to the lowest, like { 1400, 400, 120 }'
     if type(l) ~= 'table' or #l < 2 then return wanted end

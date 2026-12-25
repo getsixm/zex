@@ -8,12 +8,12 @@
 --   })
 --
 -- Also optional, all from the blip catalogue:
---   icon      the name of the icon ('blip_store_gun') or its SixM number (161)
+--   icon      the name of the icon ('blip_store_gun') or its ZexM number (161)
 --   color     the number of the colour, from 1 to 82
 --   modifier  a setting of the game, by its name
 -- A blip goes away when the resource that created it stops.
 
--- In the order of the screen, from top to bottom: the number is the one SixM uses.
+-- In the order of the screen, from top to bottom: the number is the one ZexM uses.
 local CATEGORIES = {
   { name = 'Personal' },
   { name = 'Story', others = { 'mission' } },            -- shows all the blips
@@ -43,7 +43,7 @@ ZEX.Publish('GetBlipCategories', function()
   return l
 end)
 
-local COLOURS = 82   -- numbered by SixM; a number never changes
+local COLOURS = 82   -- numbered by ZexM; a number never changes
 local function whole(v) return math.tointeger(tonumber(v)) end
 
 local function numberOf(category)

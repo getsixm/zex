@@ -1,6 +1,6 @@
 # Write your scripts
 
-Four complete resources to copy: a shop, a police, an estate agency and a private flat. None of them changes a file of zexframework.
+Six complete resources to copy: a shop, a police, an estate agency, a private flat, a match with two teams, and the link to your own menu. None of them changes a file of zexframework.
 
 1. Create a folder in `resources`, with the files below.
 2. Add `ensure` and its name in `server.cfg`, after `zexframework`.
@@ -327,5 +327,157 @@ To invite a friend, put them with the owner, then move them: `ZEX.EnterInstance(
 - **The commands** belong to their script. Two with the same name: the first keeps it, and the console names both. The owner of the server gives another word to one of them, in `config.commands.lua`: `cuff = { enabled = true, name = 'handcuff', access = { { job = 'police' } } },`. The same line changes who can use it, or turns it off.
 - **Give your commands a precise name**: `police_duty`, not `duty`.
 - **The events and the tables** start with the name of your resource: `my_police:cuff`, `my_houses`.
-- **Every event a player sends has a limit**: `{ debit = 2 }` at the end of `RegisterNetEvent` is the most per second and per player, and SixM ignores the rest. Check every argument: it can be missing.
+- **Every event a player sends has a limit**: `{ debit = 2 }` at the end of `RegisterNetEvent` is the most per second and per player, and ZexM ignores the rest. Check every argument: it can be missing.
 - **What is common to every job** is already in zexframework: hiring, grades, pay, company account, bills, licenses, owned vehicles. Do not write it again: the scripts then work together.
+
+## A match with two teams
+
+Each new player joins the smaller team. Who is down waits for a teammate. When a whole team is down, the other one wins and everyone goes back to their base.
+
+In `config.lua` of zexframework, nobody gets up alone:
+
+```lua
+Config.Death = { Mode = 'script' }
+```
+
+In `config.lua` of zex_actions, only a teammate can help up:
+
+```lua
+Config.Person.Revive = true
+Config.ReviveWho = function(helper, down) return exports.my_match:SameSide(helper, down) end
+```
+
+<!-- my_match/fxmanifest.lua -->
+```lua
+fx_version 'cerulean'
+game 'gta6'
+lua54 'yes'
+
+dependency 'zexframework'
+zex_version '0.9'
+
+shared_script '@zexframework/import.lua'
+server_script 'server.lua'
+```
+
+<!-- my_match/server.lua -->
+```lua
+local BASES = {                                -- yours: /coords
+  Red = { x = -2150.0, y = -5613.0, z = 4.8, h = 186.0 },
+  Blue = { x = -2110.0, y = -5613.0, z = 4.8, h = 6.0 },
+}
+local side, ending = {}, false                 -- side: the id of a player → 'Red' or 'Blue'
+
+local function count(team, standing)
+  local n = 0
+  for id, t in pairs(side) do if t == team and not (standing and ZEX.IsDead(id)) then n = n + 1 end end
+  return n
+end
+exports('SameSide', function(a, b) return side[a] ~= nil and side[a] == side[b] end)
+
+local function check()
+  for team in pairs(BASES) do
+    local other = team == 'Red' and 'Blue' or 'Red'
+    if not ending and count(team) > 0 and count(team, true) == 0 then
+      ending = true
+      for id in pairs(side) do ZEX.Notify(id, other .. ' wins', 'info') end
+      SetTimeout(4000, function()
+        for id, t in pairs(side) do
+          local b = BASES[t]
+          if ZEX.IsDead(id) then ZEX.Revive(id, b) else ZexM.TeleportPlayer(id, b.x, b.y, b.z) end
+        end
+        ending = false
+      end)
+    end
+  end
+end
+
+local function join(id)
+  side[id] = count('Red') <= count('Blue') and 'Red' or 'Blue'
+  if ZexM.SetPlayerTeam then ZexM.SetPlayerTeam(id, side[id]) end   -- a newer ZexM: no wound between teammates
+end
+AddEventHandler('zex:playerLoaded', join)
+for _, p in ipairs(ZEX.GetPlayers()) do join(p.source) end           -- after a restart of this resource: who is already here
+AddEventHandler('zex:playerDied', check)
+AddEventHandler('playerDropped', function()
+  side[tonumber(source)] = nil
+  check()
+end)
+```
+
+## Plug your own menu
+
+ZEX has no menu. This resource shows its questions in a small page: an amount, a line to choose. Keep `client.lua`, and call your own menu in `show` and `hide`. The page is only there to try. What the question holds: [README](README.md), "Your own menu".
+
+<!-- my_menu/fxmanifest.lua -->
+```lua
+fx_version 'cerulean'
+game 'gta6'
+lua54 'yes'
+
+dependency 'zexframework'                      -- it starts again with it
+zex_version '0.9'
+
+shared_script '@zexframework/import.lua'
+client_script 'client.lua'
+ui_page 'page.html'
+file 'page.html'
+```
+
+<!-- my_menu/client.lua -->
+```lua
+local reply
+
+local function show(question, answer)          -- question.list: a choice. Without it: an amount
+  reply = answer
+  SendNUIMessage(question)
+  SetNuiFocus(true, true)
+end
+
+local function hide()
+  reply = nil
+  SendNUIMessage({ close = true })
+  SetNuiFocus(false, false)
+end
+
+ZEX.SetMenu({ amount = show, choice = show, close = hide })
+
+RegisterNUICallback('answer', function(d, done)
+  done({})
+  local answer = reply
+  hide()
+  if answer then answer(d.value, d.reason) end   -- no value: the player gave up
+end)
+```
+
+<!-- my_menu/page.html -->
+```html
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  form { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 20px; background: #222; color: #fff; font: 18px sans-serif }
+  input, button { display: block; width: 260px; margin-top: 10px; font: inherit }
+</style>
+<form id="menu" hidden></form>
+<script>
+  const menu = document.getElementById('menu')
+  const send = data => fetch('https://my_menu/answer', { method: 'POST', body: JSON.stringify(data) })
+  const add = (tag, more) => menu.appendChild(Object.assign(document.createElement(tag), more))
+  let amount, reason
+  addEventListener('message', ({ data: q }) => {
+    menu.replaceChildren()
+    menu.hidden = !!q.close
+    if (q.close) return
+    add('b', { textContent: q.title })
+    if (q.note) add('div', { textContent: q.note })
+    if (q.list) return q.list.forEach((line, i) =>
+      add('button', { type: 'button', textContent: line.label + (line.count ? ' x' + line.count : ''), onclick: () => send({ value: i + 1 }) }))
+    amount = add('input', { type: 'number', min: 1, max: q.have ?? '', required: true })
+    reason = q.reason && add('input', { placeholder: q.reason, required: true })
+    add('button', { textContent: q.ok })
+    amount.focus()
+  })
+  menu.onsubmit = e => { e.preventDefault(); send({ value: Number(amount.value), reason: reason?.value }) }
+  addEventListener('keydown', e => { if (e.key === 'Escape') send({}) })
+</script>
+```

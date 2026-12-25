@@ -3,7 +3,7 @@
 --   local id = ZEX.AddTarget({ type = 'vehicle' }, { text = 'Wash', icon = 'car', action = function(t) … end })
 --   ZEX.RemoveTarget(id)
 --   ZEX.HasTarget()             false: nobody shows them. Then keep a key, like the scripts of ZEX
---   ZEX.HasTarget('entities')   the same for a player, a vehicle or an object: some SixM can only aim at places
+--   ZEX.HasTarget('entities')   the same for a player, a vehicle or an object: some ZexM can only aim at places
 --   event zex:onTarget (yes)     it has just started or stopped
 -- What to write: zex_target/README.md. They are kept here: the resource can restart, or start later.
 local kept, last = {}, 0   -- number → { owner, what, choices, id }
@@ -52,7 +52,7 @@ end)
 --
 --   local id = ZEX.AddPoint({ coords = vector3(…), text = 'Open the shop', action = function() … end })
 --   ZEX.RemovePoint(id)
--- Also: icon, distance (2 metres), key (38: E), condition (a function: true to show it)
+-- Also: icon, distance (2 metres), key (38: E), condition (a function: true to show it), point (false: no dot, zex_target/README.md)
 local points, near = {}, nil   -- number → { owner, coords, text, key, distance, condition, action, target }
 local turn = 0
 local OWNER = 'zexframework:point'
@@ -103,7 +103,7 @@ local function watch()
   end)
 end
 local function aimed(p)
-  p.target = ZEX.Provide('Target', 'AddFor', p.owner, { coords = p.coords, radius = 0.8 },
+  p.target = ZEX.Provide('Target', 'AddFor', p.owner, { coords = p.coords, radius = 0.8, point = p.point },
     { text = p.text, icon = p.icon, distance = p.distance, condition = p.condition, action = p.action }) or nil
 end
 AddEventHandler('zex:onTarget', function(yes)
@@ -117,7 +117,7 @@ ZEX.Publish('AddPoint', function(p)
   end
   last = last + 1
   points[last] = { owner = GetInvokingResource() or GetCurrentResourceName(), coords = vector3(p.coords.x + 0.0, p.coords.y + 0.0, p.coords.z + 0.0),
-    text = tostring(p.text), icon = p.icon, key = p.key or 38, distance = tonumber(p.distance) or 2.0, condition = p.condition, action = p.action }
+    text = tostring(p.text), icon = p.icon, key = p.key or 38, distance = tonumber(p.distance) or 2.0, condition = p.condition, action = p.action, point = p.point }
   if was then aimed(points[last]) else watch() end
   return last
 end)

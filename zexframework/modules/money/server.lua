@@ -26,10 +26,7 @@ if not ZEX.Module('money') then
 end
 
 -- An amount: a whole number, never negative, not more than the maximum.
-local function whole(n)
-  n = type(n) == 'number' and math.tointeger(n)
-  return n and n >= 0 and n <= Config.MaxMoney and n or nil
-end
+local function whole(n) return ZEX.Whole(n, 0, Config.MaxMoney) end
 
 -- The only place where a balance changes.
 local function write(r, account, balance, reason)

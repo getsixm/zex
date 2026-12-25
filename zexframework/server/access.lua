@@ -50,7 +50,7 @@ function M.hasGroup(s, ...)
   return false
 end
 
--- Can they act on this player (bring, remove, change the money…)? On yourself: yes.
+-- Is this player below them (kick, ban; every staff command with Config.StrictRanks)? On yourself: yes.
 -- On someone else: only if they are below. The console and the owner: always.
 function R.CanActOn(src, target)
   if src == 0 or src == target then return true end
@@ -293,7 +293,7 @@ end
 
 -- Each player is in the ACE group of their rank: group.owner, group.admin… (identifier.license:… → group.<rank>).
 -- server.cfg gives the rights, as on FiveM: add_ace group.owner command allow lets an owner type the console
--- commands (ensure, stop, exec…) in F8. Only with an engine that has AddPrincipal (SixM 21/12 and later).
+-- commands (ensure, stop, exec…) in F8. Only with an engine that has AddPrincipal (ZexM 21/12 and later).
 local inGroup = {}   -- src → { principal, group }
 
 local function joinGroup(src, rank)
@@ -311,3 +311,7 @@ end
 AddEventHandler('zex:playerLoaded', function(src, p) joinGroup(src, p and p.group) end)
 AddEventHandler('zex:groupChanged', function(src, rank) joinGroup(src, rank) end)
 AddEventHandler('zex:playerDropped', function(src) joinGroup(src, nil) end)
+AddEventHandler('onResourceStop', function(name)   -- the rights of a rank stop with ZEX; they come back when it starts
+  if name ~= GetCurrentResourceName() then return end
+  for src in pairs(inGroup) do joinGroup(src, nil) end
+end)

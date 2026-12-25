@@ -55,7 +55,7 @@ local function freePlate()
   end
 end
 
--- The key SixM gives to a vehicle of the world is new each time it is created. The first one is kept, then given back.
+-- The key ZexM gives to a vehicle of the world is new each time it is created. The first one is kept, then given back.
 local link
 function link(plate, network)
   plate = plateOf(plate)

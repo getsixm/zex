@@ -1,6 +1,6 @@
--- The names above the heads, in the game of this player. SixM draws them; here we only say what changed.
+-- The names above the heads, in the game of this player. ZexM draws them; here we only say what changed.
 --
--- The functions of SixM, all in this place. names = false: a player without a text has no name, so the
+-- The functions of ZexM, all in this place. names = false: a player without a text has no name, so the
 -- name of an account is never shown while characters or numbers are.
 local Engine = {
   ready = type(SixM) == 'table' and SixM.SetNameTags ~= nil and SixM.SetNameTag ~= nil,
@@ -13,6 +13,7 @@ local KEY = 'nametags'   -- what this player chose, kept between two sessions
 local settings           -- nil: the module is off
 local labels = {}        -- player → text
 local shown = false
+local waits = false        -- another script shows the names: server.lua
 
 local function show()
   shown = true
@@ -26,15 +27,27 @@ local function hide()
   for id in pairs(labels) do Engine.one(id, nil) end
 end
 
+-- Shown, unless this player hid them and may do so.
+local function refresh()
+  local wanted = settings ~= nil and not waits and not (settings.hide and GetResourceKvpString(KEY) == 'off')
+  if wanted ~= shown then (wanted and show or hide)() end
+end
+
 RegisterNetEvent('zex:settings', function(s)
   local new = s.nametags
   if not new then return end
   if not Engine.ready then
-    return print('^3zexframework: this version of SixM has no names above the heads. Update SixM, or write nametags = false in Config.Modules.^7')
+    return print('^3zexframework: this version of ZexM has no names above the heads. Update ZexM, or write nametags = false in Config.Modules.^7')
   end
-  settings = new
+  settings, waits = new, new.wait
   for _, p in ipairs(new.list) do labels[p.id] = p.text end
-  if GetResourceKvpString(KEY) ~= 'off' then show() end
+  if shown then show() end   -- sent again: what changed
+  refresh()
+end)
+
+RegisterNetEvent('zex:nametagsWait', function(on)
+  waits = on
+  refresh()
 end)
 
 RegisterNetEvent('zex:nametag', function(id, text)
@@ -44,8 +57,8 @@ RegisterNetEvent('zex:nametag', function(id, text)
 end)
 
 RegisterNetEvent('zex:nametags', function()
-  if not settings then return end
-  if shown then hide() else show() end
-  SetResourceKvp(KEY, shown and 'on' or 'off')
+  if not settings or waits then return end
+  SetResourceKvp(KEY, shown and 'off' or 'on')
+  refresh()
   ZEX.Notify(ZEX.Text(shown and 'nametags_on' or 'nametags_off'))
 end)

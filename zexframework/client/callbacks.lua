@@ -1,6 +1,6 @@
 -- Questions from the server to this game: server/callbacks.lua.
 --   ZEX.RegisterClientCallback('garage:heading', function(...) return GetEntityHeading(PlayerPedId()) end)
--- Never a secret nor a decision here: a modified game answers what it wants.
+-- Never a secret nor a decision here: those stay on the server.
 local callbacks = {}   -- name → { f, resource }
 
 -- Returns true, or false and 'taken', like on the server.

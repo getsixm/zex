@@ -14,7 +14,7 @@ ZEX.Publish('RegisterServerCallback', function(name, f)
   return true
 end)
 
--- "debit" is SixM's own word: the most calls per second and per player.
+-- "debit" is ZexM's own word: the most calls per second and per player.
 RegisterNetEvent('zex:call', function(id, name, ...)
   local src = source
   if math.type(id) ~= 'integer' or type(name) ~= 'string' then return end

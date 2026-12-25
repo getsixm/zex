@@ -208,7 +208,7 @@ function Database.Transaction(list)
   return ok and r == true
 end
 
--- Runs f without ever pausing: when a resource stops, SixM ends its threads just after.
+-- Runs f without ever pausing: when a resource stops, ZexM ends its threads just after.
 -- A function called by string.gsub cannot pause; zex_sql then waits on the spot.
 function Database.InPlace(f)
   local ok, err
@@ -284,7 +284,7 @@ function Database.Start(ready)
         if state == 'no_database' then
           print('^3To connect it: set mysql_connection_string "mysql://user:password@127.0.0.1:3306/database" in server.cfg, before the ensure lines.^7')
         elseif state == 'unreachable' and GetConvar('mysql_connection_string', ''):match('@127%.0%.0%.1') then
-          print('^3The database is on this machine and is not started. Local server of SixM: close this window and start Demarrer.cmd, it starts both.^7')
+          print('^3The database is on this machine and is not started. Local server of ZexM: close this window and start Demarrer.cmd, it starts both.^7')
         end
       end
       Wait(3000)

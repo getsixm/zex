@@ -54,7 +54,29 @@ RegisterNetEvent('zex:drops', function(new, gone, fresh)
   TriggerEvent('zex:onDrops', onGround())
 end)
 
-ZEX.Publish('GetInventory', function(which) return view(open[which or 'player']) end)
+-- Another inventory keeps the items (Config.Resources.Inventory): theirs is asked to the server, every 2 seconds at most and
+-- only while a script reads it. The first answer comes a moment later: nil until then.
+-- An answer older than 15 seconds, or of another character, is never given. No answer: asked again 30 seconds later.
+local theirs = { next = 0, got = 0 }
+AddEventHandler('zex:onPlayerLoaded', function() theirs = { next = 0, got = 0 } end)
+local function askTheirs()
+  local now, mine = GetGameTimer(), theirs
+  if now - mine.got > 15000 then mine.content = nil end
+  if now < mine.next or not ZEX.IsPlayerLoaded() then return end
+  mine.next = now + 30000
+  CreateThread(function()
+    local content = ZEX.AwaitServerCallback('zex:items:theirs')
+    if not content then return end
+    mine.content, mine.got = content, GetGameTimer()
+    mine.next = mine.got + 2000
+  end)
+end
+ZEX.Publish('GetInventory', function(which)
+  which = which or 'player'
+  if which ~= 'player' or open.player then return view(open[which]) end
+  askTheirs()
+  return theirs.content and ZEX.Copy(theirs.content) or nil
+end)
 ZEX.Publish('GetDrops', onGround)
 for name, call in pairs({ UseItem = 'use', GiveItem = 'give', DropItem = 'drop', PickupItem = 'pickup', MoveItem = 'move', CloseStash = 'close',
   RenameItem = 'rename', OpenVehicle = 'vehicle', OpenDrop = 'open' }) do

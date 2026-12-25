@@ -1,4 +1,4 @@
--- zex_sql: each query leaves on a separate thread of SixM; the script that waits pauses, the server
+-- zex_sql: each query leaves on a separate thread of ZexM; the script that waits pauses, the server
 -- keeps running.
 --
 -- Settings (server.cfg, before `ensure zex_sql`):

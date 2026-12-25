@@ -18,7 +18,7 @@ local requests = {}    -- given by a resource: written in the database at the ne
 local count = 0        -- of requests: one that comes during a reading makes another one
 ZEX.Jobs = {}
 
-local function whole(n) n = type(n) == 'number' and math.tointeger(n) return n and n >= 0 and n <= 1000000000 and n or nil end
+local whole = ZEX.Whole
 
 -- "unemployed" has an empty label in the database: it is read in the language of the server.
 local function labelOf(label, name) return label ~= '' and label or name == NONE and T('unemployed') or name end

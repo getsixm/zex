@@ -77,6 +77,15 @@ local function ghost(who, yes)
   SetEntityCollision(who, not yes, not yes)
   if yes or not frozen then FreezeEntityPosition(who, yes) end
 end
+local watched, watchedAt   -- /watch: the player this game stays on, and where the server sees them
+local flyAt                -- /noclip: where they are
+
+-- ZEX stops: nobody stays without a body.
+AddEventHandler('onResourceStop', function(name)
+  if name ~= GetCurrentResourceName() or not flying and not watched then return end
+  ghost(myVehicle() or PlayerPedId(), false)
+  if watched then SetEntityInvincible(PlayerPedId(), invincible) end
+end)
 
 -- It goes where the camera looks. Read at each image, only while it is on.
 function actions.noclip(on)
@@ -84,29 +93,68 @@ function actions.noclip(on)
   flying = on
   ZEX.Notify(T(on and 'noclip_on' or 'noclip_off'), 'info', on and 8 or nil)
   local function pressed(control) return IsControlPressed(0, control) and 1 or 0 end
-  local who, p, last = nil, nil, GetGameTimer()
+  local who, last = nil, GetGameTimer()
   while flying do
     local now = myVehicle() or PlayerPedId()
     if now ~= who then
       if who and DoesEntityExist(who) then ghost(who, false) end
-      who, p = now, GetEntityCoords(now)
+      who, flyAt = now, GetEntityCoords(now)
       ghost(who, true)
     end
     local t = GetGameTimer()
     local step = (t - last) / 1000 * (pressed(21) == 1 and 60.0 or 12.0)
     last = t
     local ahead, side, up = pressed(32) - pressed(33), pressed(35) - pressed(34), pressed(22) - pressed(36)
-    if (ahead ~= 0 or side ~= 0 or up ~= 0) and not IsNuiFocused() then
+    if (ahead ~= 0 or side ~= 0 or up ~= 0) and not IsNuiFocused() and not watched then
       local r = GetFinalRenderedCamRot(2)
       local pitch, yaw = math.rad(r.x), math.rad(r.z)
-      p = vector3(p.x + (math.cos(yaw) * side - math.sin(yaw) * math.cos(pitch) * ahead) * step,
-        p.y + (math.sin(yaw) * side + math.cos(yaw) * math.cos(pitch) * ahead) * step,
-        p.z + (math.sin(pitch) * ahead + up) * step)
-      SetEntityCoordsNoOffset(who, p.x, p.y, p.z, false, false, false)
+      flyAt = vector3(flyAt.x + (math.cos(yaw) * side - math.sin(yaw) * math.cos(pitch) * ahead) * step,
+        flyAt.y + (math.sin(yaw) * side + math.cos(yaw) * math.cos(pitch) * ahead) * step,
+        flyAt.z + (math.sin(pitch) * ahead + up) * step)
+      SetEntityCoordsNoOffset(who, flyAt.x, flyAt.y, flyAt.z, false, false, false)
     end
     Wait(0)
   end
-  if who then ghost(who, false) end
+  if who and not watched then ghost(who, false) end
+end
+
+-- /watch: on the player, unseen, held and without collision; the camera turns as usual. The server gives the place twice a second
+-- and takes the character back at the end.
+function actions.watch(id, place)
+  local first = not watched
+  watched, watchedAt = id, place
+  if not id or not first then return end
+  local ped = PlayerPedId()
+  if IsPedInAnyVehicle(ped, false) then   -- the car stays where it is
+    local p = GetEntityCoords(ped)
+    SetEntityCoords(ped, p.x + 2.5, p.y, p.z + 0.5, false, false, false, false)
+    Wait(100)
+  end
+  local held, seen   -- seen: where they were last, before they go back
+  while watched do
+    ped = PlayerPedId()
+    if ped ~= held then held = ped; ghost(ped, true); SetEntityInvincible(ped, true) end   -- again when the character changes
+    local player = GetPlayerFromServerId(watched)
+    local other = player >= 0 and GetPlayerPed(player) or 0
+    local p = watchedAt
+    if other ~= 0 and other ~= ped and DoesEntityExist(other) then
+      local there = GetEntityCoords(other)
+      if #(there - vector3(p.x, p.y, p.z)) < 60.0 then p = there end   -- farther: they have just been moved
+    end
+    seen = p
+    SetEntityCoordsNoOffset(ped, p.x, p.y, p.z + 0.3, false, false, false)
+    Wait(0)
+  end
+  flyAt = vector3(watchedAt.x, watchedAt.y, watchedAt.z)
+  if held and DoesEntityExist(held) then
+    SetEntityCoordsNoOffset(held, watchedAt.x, watchedAt.y, watchedAt.z, false, false, false)   -- back, whatever came first: this or the move of the server
+    local far = not flying and not frozen and seen and ZEX.HoldForGround(seen, watchedAt)
+    ghost(held, flying or far); SetEntityInvincible(held, invincible)
+    if far then
+      SetEntityVisible(held, true, false); SetEntityCollision(held, true, true)
+      ZEX.WaitForGround()
+    end
+  end
 end
 
 -- The ground at this point, searched from top to bottom.
@@ -143,29 +191,14 @@ function actions.tpm()
   FreezeEntityPosition(who, false)
 end
 
--- How many letters to change, add or remove to go from one name to the other.
-local function distance(a, b)
-  local row = {}
-  for j = 0, #b do row[j] = j end
-  for i = 1, #a do
-    local corner = row[0]
-    row[0] = i
-    for j = 1, #b do
-      local same = a:byte(i) == b:byte(j) and 0 or 1
-      corner, row[j] = row[j], math.min(row[j] + 1, row[j - 1] + 1, corner + same)
-    end
-  end
-  return row[#b]
-end
-
--- The closest names among the vehicles that SixM can create, after those the server found by the name shown in
+-- The closest names among the vehicles that ZexM can create, after those the server found by the name shown in
 -- the game. None: no name looks like it.
 local function closeNames(name, first)
   name = name:lower()
   local found = {}
   for _, v in ipairs(SixM and SixM.Vehicles and SixM.Vehicles() or {}) do
     -- The beginning of a name is enough: "vola" finds "volatus".
-    local d = #name >= 3 and v:find(name, 1, true) == 1 and 0 or distance(name, v)
+    local d = #name >= 3 and v:find(name, 1, true) == 1 and 0 or ZEX.LettersApart(name, v)
     if d <= math.max(1, #name // 3) and IsModelInCdimage(GetHashKey(v)) ~= false then found[#found + 1] = { name = v, d = d } end
   end
   table.sort(found, function(a, b) if a.d ~= b.d then return a.d < b.d end return a.name < b.name end)
@@ -182,7 +215,7 @@ local function closeNames(name, first)
   return names
 end
 
--- A vehicle, or a ready look of one ("cheetah2_excon_artpuzzle_preset1"): SixM finds its vehicle itself.
+-- A vehicle, or a ready look of one ("cheetah2_excon_artpuzzle_preset1"): ZexM finds its vehicle itself.
 function actions.car(name, first)
   name = tostring(name)
   local look = name:find('_preset%d*$') ~= nil
@@ -207,7 +240,7 @@ function actions.car(name, first)
   if not found or math.abs(z - p.z) > 20.0 then z = p.z - 1.0 end
   local v, why = CreateVehicle(model, x, y, z, h, true, false)
   SetModelAsNoLongerNeeded(model)
-  if not v or v == 0 then   -- the reason of SixM, or where it wrote it
+  if not v or v == 0 then   -- the reason of ZexM, or where it wrote it
     return ZEX.Notify(T('vehicle_failed') .. ' ' .. (type(why) == 'string' and why or T('vehicle_console')), 'error', 8)
   end
   SetVehicleOnGroundProperly(v)
@@ -251,5 +284,5 @@ AddEventHandler('onClientResourceStop', function(resource)
   for _, c in ipairs(known) do TriggerEvent('chat:removeSuggestion', c.name) end
   if invincible then SetEntityInvincible(PlayerPedId(), false) end
   if frozen then frozen = false; hold(false) end
-  if flying then flying = false; ghost(myVehicle() or PlayerPedId(), false) end
+  if flying or watched then flying, watched = false, nil; ghost(myVehicle() or PlayerPedId(), false); SetEntityInvincible(PlayerPedId(), false) end
 end)

@@ -24,7 +24,7 @@ RegisterNetEvent('zex:notify', function(n, who)
   if type(n) == 'table' then notify(who, n.text, n.kind, n.seconds, n.title, n.amount) end
 end)
 
--- The notifications of FiveM scripts, sent by SixM. Nobody cancels: SixM draws its own.
+-- The notifications of FiveM scripts, sent by ZexM. Nobody cancels: ZexM draws its own.
 -- codes: the colours of the game (~r~, ^1) are read in this text.
 AddEventHandler('sixm:notification', function(text, title)
   if show({ text = tostring(text), kind = 'info', seconds = 5, title = title and title ~= '' and tostring(title) or nil, codes = true }) then CancelEvent() end
