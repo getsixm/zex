@@ -8,6 +8,7 @@
 
 local CONNECTED = __6m.sql_on()
 local SLOW = GetConvarInt('mysql_slow_query_warning', 200)
+local STARTED = GetGameTimer()   -- the first queries also wait for the other scripts to load: they are not slow
 local DEBUG = GetConvarBool('mysql_debug', false)
 local NO_DATABASE = 'no database: mysql_connection_string is not set in server.cfg'
 
@@ -41,7 +42,7 @@ local function send(query, values, quiet)
     return nil, nil, nil, tostring(result)
   end
   if DEBUG then print(('%d ms: %s'):format(time, short(query)))
-  elseif SLOW > 0 and time >= SLOW then print(('^3slow query, %d ms: %s^7'):format(time, short(query))) end
+  elseif SLOW > 0 and time >= SLOW and start - STARTED > 10000 then print(('^3slow query, %d ms: %s^7'):format(time, short(query))) end
   return result, names, kind
 end
 

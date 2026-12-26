@@ -1,3 +1,4 @@
+-- The owner also reads what to do, and it stays on their screen until the database is back.
 -- The database is off, at the start or in the middle of the game. The players see it, nobody believes that their
 -- character is lost, and everything goes on by itself when it answers.
 --   ZEX.GetState()                      'ok' or 'no_database'
@@ -18,6 +19,18 @@ function Database.SetDown(why)
 end
 
 ZEX.Publish('GetState', function() return Database.ready and not Database.down and 'ok' or 'no_database' end)
+
+-- Who can start it again: the owner (those who may use /zexreload), known without the database by Config.Owners.
+local function owner(src) return src == 0 or ZEX.MayUse(src, 'zexreload') == true end
+
+-- The answer of a command when the data of a player is not here: what is really wrong, and for the owner what to do.
+-- of: the player whose data is missing. It is read at once.
+function ZEX.NotLoaded(src, of)
+  of = tonumber(of) or tonumber(src)
+  if of and of > 0 then ZEX.Players.LoadMissing(of) end
+  if Database.ready and not Database.down then return T('player_loading') end
+  return T(owner(src) and 'database_fix' or 'no_database')
+end
 
 function Database.Ask()
   if not MySQL or GetResourceState('zex_sql') ~= 'started' then return 'no_database', 'the resource zex_sql is missing' end
@@ -46,7 +59,12 @@ CreateThread(function()
     if Database.down then
       for _, id in ipairs(GetPlayers()) do
         local src, now = tonumber(id), GetGameTimer()
-        if Players.inGame[src] and (not told[src] or Database.down ~= 'no_database' and now - told[src] >= AGAIN) then
+        if Players.inGame[src] and owner(src) then
+          if not told[src] or now - told[src] >= AGAIN then
+            told[src] = now
+            ZEX.Notify(src, T('database_fix'), 'error', AGAIN // 1000, T('database'))
+          end
+        elseif Players.inGame[src] and (not told[src] or Database.down ~= 'no_database' and now - told[src] >= AGAIN) then
           told[src] = now
           -- Already loaded: what they do stays in the memory of the server. Else their character waits in the database.
           ZEX.Notify(src, Players.Session(src) and T('database_cut') or T('database_off'), 'error', 12, T('database'))

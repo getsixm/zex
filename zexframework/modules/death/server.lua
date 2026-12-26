@@ -100,6 +100,7 @@ end
 local function send(src, o)
   local p = o.place
   if p then SixM.AllowPlayerTeleport(src, p.x, p.y, p.z) end
+  if SixM.AllowHealing then SixM.AllowHealing(src, 10) end   -- their health goes back up
   TriggerClientEvent('zex:revive', src, { x = p and p.x, y = p and p.y, z = p and p.z, h = p and p.h, black = C.Black, health = o.health, n = o.n })
 end
 
@@ -201,7 +202,7 @@ local function alone() return C.NoScreenAfter > 0 and C.Mode ~= 'script' and not
 
 -- Where config.lua says they get up. nil: where they are.
 local function chosenPlace(st)
-  if C.Mode == 'spot' then return alone() and Config.Start or nil end
+  if C.Mode == 'spot' then return alone() and ZEX.StartPoint() or nil end
   local best, closest = C.Places[1], math.huge
   if C.Mode == 'nearest' and st.x then
     for _, p in ipairs(C.Places) do

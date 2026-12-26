@@ -125,8 +125,8 @@ AddEventHandler('zex:instanceRemoved', function(n)
   for _, id in ipairs(ZEX.Keys(ground)) do if ground[id].instance == n then removeDrop(id) end end
 end)
 
--- Puts n items of this slot on the ground. placed: { x, y, z, heading }, it stays there.
-local function lay(s, slot, n, placed)
+-- Puts n items of this slot on the ground. placed: { x, y, z, heading }, it stays there. new: { name, data }, an item that comes from no slot.
+local function lay(s, slot, n, placed, new)
   local at, h = placed, nil
   if not at then at, h = ZEX.GetPlayerCoords(s.src) end
   if not at then return false, 'position' end
@@ -141,7 +141,8 @@ local function lay(s, slot, n, placed)
     if mine >= Config.GroundMaxPlayer then return false, 'ground' end
   end
   local inv = I.New('drop:' .. number + 1, 'ground', 1, 0)
-  local ok, why = I.Move(I.Of(s), slot or 0, inv, 1, n)
+  local ok, why
+  if new then ok, why = I.Add(inv, new.name, n, new.data) else ok, why = I.Move(I.Of(s), slot or 0, inv, 1, n) end
   if not ok then I.Release(inv) return false, why end
   number = number + 1
   local data = inv.slots[1].data
@@ -166,6 +167,11 @@ local function lay(s, slot, n, placed)
   return true, id
 end
 M.dropItem = I.Here(function(s, slot, n) return lay(s, slot, n) end)
+-- player.leaveItem('water', 1, { … }): a new item, on the ground in front of them instead of in their slots. True and its number, or false and why.
+M.leaveItem = I.Here(I.Named(function(s, name, n, data)
+  if I.IsCash(name) then return false, 'item' end
+  return lay(s, nil, n or 1, nil, { name = name, data = data })
+end))
 -- player.placeItem(3, { x =, y =, z =, heading = }), or a vector3 or vector4: one item of this slot, there until someone takes it.
 M.placeItem = I.Here(function(s, slot, at)
   local p = numbers(at)

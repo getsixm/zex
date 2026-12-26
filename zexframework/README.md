@@ -108,7 +108,9 @@ A mistake never stops the server: the console gives the file, the line and what 
 | `pt` Portuguese (Brazil) | `pt-PT` Portuguese (Portugal) | `ro` Romanian | `ru` Russian | `sv` Swedish |
 | `tr` Turkish | `uk` Ukrainian | `zh-Hans` Chinese (simplified) | `zh-Hant` Chinese (traditional) | |
 
-These are the 24 languages of the launcher, with the same codes: `ZexM.GetLanguage()` in the game of a player gives one of them. A text missing in `pt-PT` is read in `pt`, then in English.
+This one line is the language of every ZEX script: screens, commands, refusals, names of items, notifications, chat, voice, phone. The language chosen in the launcher of a player changes none of them. A script used without zexframework keeps the `Language` of its own `config.lua`. A script of yours reads it with `GetLanguage()`, or `GetConvar('zex_language', 'en')`.
+
+These are the 24 languages of the launcher, with the same codes. A text missing in `pt-PT` is read in `pt`, then in English.
 
 **Change some words.** They come before the files of ZEX, and an update never erases them:
 
@@ -130,6 +132,7 @@ They all have a good value. To change one, add a line in `config.lua`.
 
 | Line | What it does |
 |---|---|
+| `Config.Starts = { }` | several arrival points, `{ x = 0.0, y = 0.0, z = 0.0, h = 0.0 }` on each line: each new player starts at one of them, drawn at random, never the same twice in a row. They then replace `Config.Start` everywhere. Empty: `Config.Start` |
 | `Config.LastPosition = true` | players come back where they left; who left in the air, on the ground below (with a ZexM that cannot look for it: the last ground they had). No ground there: `Config.Start`, and the console says it. `false`: always `Config.Start` |
 | `Config.Notify = { Position = 'minimap', Max = 5, Accent = '#cf1236' }` | where the notifications are (`'minimap'`, `'top-right'`, `'top-left'`, `'bottom-right'` or `'bottom-left'`) the most at the same time, and the colour of the announcements |
 | `Config.PlayerBlips = false` | `true`: a point for each other player, on the map and the minimap. The blips of your scripts do not change. A line `set 6m_mp_reperes` in `config.cfg` wins over it: 1 shown, 0 hidden |
@@ -149,6 +152,10 @@ They all have a good value. To change one, add a line in `config.lua`.
 | `Config.VehicleTrunk = { slots = 30, weight = 60000 }` | the trunk of each vehicle; `slots = 0`: no trunk |
 | `Config.VehicleGlovebox = { slots = 5, weight = 5000 }` | its glovebox; `slots = 0`: no glovebox |
 | `Config.Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {} }` | the top speed, from 0.1 to 2 (`0.7`: slower, `2`: twice as fast; the acceleration can change too), and how fast the engine breaks, from 0 (never) to 10. `Models`: other values for some models, `{ models = { 'ambulance' }, Speed = 1.2 }`. Set again on every vehicle that appears; at `1.0`, ZEX touches nothing and another script can set it. Needs a ZexM that can: else the console says so |
+| `Config.Vehicles.Banned = {}` | vehicles nobody can have, by the name of `/car`: `{ 'rhino', 'lazer' }`. `/car` refuses them; made by another script, they are removed at once, and the people inside get out |
+| `Config.Vehicles.PerPlayer = 0` | the most vehicles each player can have out: above, their oldest empty one goes, never with somebody less than 40 m away. `0`: no limit |
+| `Config.Vehicles.CleanEvery = 0` | minutes between two removals of the empty vehicles, announced 1 minute before, then 10 seconds before. `0`: never. Like `PerPlayer`, it never takes a vehicle linked in `zex_vehicles`, nor one made by a script of the server |
+| `Config.BringPerSecond = 2` | how many players `/bringall` moves each second |
 | `Config.VehicleDays = 30` | at the start of the server, the trunk and the glovebox of a vehicle ZEX does not know are erased if nobody opened them for this number of days; `0`: never. The vehicles of `zex_vehicles` always keep theirs (see "Owned vehicles") |
 | `Config.GroundMinutes = 15` | how long a dropped item stays; `0`: until the server restarts |
 | `Config.GroundMax = 1000` | the most items on the ground at the same time; `0`: no limit |
@@ -753,6 +760,7 @@ Each function `ZEX.Name(…)` of this page is also an export with the same name,
 | `GetPlayer(id)` | the player, or `nil` if they are not loaded (yet) |
 | `GetPlayers()` | the list of loaded players |
 | `GetPlayerByIdentifier(identifier)`, `GetPlayerByCharacterId(number)` | the player if they are here |
+| `CanUseCommand(id, name)` | `true` if this player has the right to this command: its name in `config.commands.lua` |
 | `HasAccess(id, access, what)` | `true` or `false`; with `what`, a refusal goes in the history |
 | `RegisterCommand`, `RegisterJob`, `RegisterItem`, `RegisterUsableItem`, `RegisterStash` | `true`, or `false` and why |
 | `GetItems()`, `GetJobs()` | what exists, by name: `GetItems().water.label`, `GetJobs().police.grades[0].salary` |
@@ -761,7 +769,7 @@ Each function `ZEX.Name(…)` of this page is also an export with the same name,
 | `GetStash(name)` | a stash, with the same item functions as a player (in a thread) |
 | `Ban(id or license, duration, reason, by)`, `Unban(number, by)`, `IsBanned(id or license)` | see "Bans" |
 | `GetPlayerCoords(id)` | position and heading read by the server, or `nil` |
-| `GetStartPoint()` | the arrival point, `Config.Start`: `{ x, y, z, h }` |
+| `GetStartPoint([id])` | the arrival point, `Config.Start`: `{ x, y, z, h }`. With `Config.Starts`: the closest one to this player, or the first one without a player |
 | `IsUnseen(id)` | `true` while `/watch` or `/noclip` hides them: do not pick them as the closest player |
 | `Teleport(id, x, y, z, h)` | |
 | `Notify(id, text, kind, seconds, title)` | returns nothing; kind: `info`, `success`, `error`, `money`; `title`: optional. Two lines at most, about 60 letters: a longer text is cut |
@@ -1060,6 +1068,9 @@ Config.NameTags = {
   Show = 'character',
   Distance = 12,
   CanHide = true,
+  Number = false,
+  Health = false,
+  Voice = false,
 }
 ```
 
@@ -1070,6 +1081,8 @@ Config.NameTags = {
 | `'name'` | the name of their ZexM account |
 
 `Distance` is in metres (1 to 100), `Max` the most names at the same time (1 to 32, 8 if it is not written). With `CanHide = true`, `/nametag` hides or shows them, only for the player who types it; their choice is kept for the next time. With `false` the command does not exist and everyone sees the names, even who had hidden them before. Account names are never shown with `'character'` or `'id'`.
+
+`Number = true` writes the number of the player before the name: `[12] Ana Lopez`, and `[12]` alone while they have no character. `Health = true` adds a health bar under the name. `Voice = true` changes the colour of the name while its player talks (`VoiceColor = '#ff2f64'`), with the voice of ZexM.
 
 To use your own names, leave `nametags = false`: ZEX does nothing, and the command does not exist.
 

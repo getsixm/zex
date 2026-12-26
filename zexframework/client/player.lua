@@ -5,8 +5,9 @@ ZEX.Publish('GetPlayerData', function() return ZEX.Copy(data) end)
 ZEX.Publish('IsPlayerLoaded', function() return data ~= nil end)
 
 -- The first answer of the server: the language and the words.
-local arrived = false
+local arrived, told = false, false
 RegisterNetEvent('zex:settings', function(s)
+  told = true
   ZEX.SetTexts(s.language, s.texts)
   if s.arrived then arrived = true end
 end)
@@ -168,7 +169,21 @@ end
 
 CreateThread(function()
   Wait(0)   -- the other files of ZEX are loaded
-  TriggerServerEvent('zex:ready')
+  -- Already in the world when the scripts start: a cut, and the game joined again by itself. The server checks it.
+  local here = ZEX.InWorld()
+  TriggerServerEvent('zex:ready', here)
+  -- After a cut, the game joins again by itself under another number, and this message can be lost: without it, their data is
+  -- never read. Said again until it is here, less and less often: the database may be off.
+  CreateThread(function()
+    local wait = 10000
+    while true do
+      Wait(wait)
+      if told and data then return end
+      TriggerServerEvent('zex:ready', here)
+      if ZEX.InWorld() then TriggerServerEvent('zex:inGame') end
+      wait = math.min(wait * 2, 60000)
+    end
+  end)
   while not ZEX.InWorld() do Wait(500) end
   TriggerServerEvent('zex:inGame')
   followGround()

@@ -9,12 +9,13 @@ local DEFAULTS = {
   Language = 'en',
   Owners = {},
   Start = HOME,
+  Starts = {},                 -- several arrival points, one drawn at random; empty: Start
   StartMoney = { money = 500, bank = 5000 },
   Death = { Mode = 'spot', Places = {}, KeyAfter = 3, AutoAfter = 0, NoScreenAfter = 30, Black = 2.5, Key = 38, WarnAfter = 120 },
   Modules = { money = true, jobs = true, items = true, spawn = true, death = true, commands = true, notify = true, interact = true, bans = true, nametags = false, status = true, vehicles = true, licenses = true, bills = true, waypoint = true, elevators = true },
   Notify = { Position = 'minimap', Max = 5, Accent = '#cf1236' },   -- Max: at the same time, the oldest leave first
   Resources = { Notify = 'zex_notify', Interact = 'zex_interact', Target = 'zex_target', Death = 'zex_death', Inventory = '', Character = 'zex_character' },   -- who does it; '': nobody
-  NameTags = { Show = 'character', Distance = 12, Max = 8, CanHide = true },   -- metres, the most names on the screen, /nametag
+  NameTags = { Show = 'character', Distance = 12, Max = 8, CanHide = true, Number = false, Health = false, Voice = false, VoiceColor = '#ff2f64' },   -- metres, the most names on the screen, /nametag
   Elevators = {},              -- names and accesses of the floors: modules/elevators/server.lua
   -- Hunger and thirst, out of 100: lost per minute, % of health lost at 0 every DamageEvery seconds, given back after death.
   Status = { Hunger = { Enabled = true, PerMinute = 0.8, Damage = 5 }, Thirst = { Enabled = true, PerMinute = 1.2, Damage = 5 }, DamageEvery = 30, AfterDeath = 50, Regen = 1, RegenEvery = 10, RegenAbove = 50 },
@@ -38,7 +39,7 @@ local DEFAULTS = {
   RenameItems = true,          -- players can give another name to what they carry
   VehicleTrunk = { slots = 30, weight = 60000 },    -- slots = 0: no trunk
   VehicleGlovebox = { slots = 5, weight = 5000 },   -- slots = 0: no glovebox
-  Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {} },   -- 0.7: slower, 2: twice as fast; 0: the engine never breaks
+  Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {}, Banned = {}, PerPlayer = 0, CleanEvery = 0 },   -- 0.7: slower, 2: twice as fast; 0: the engine never breaks
   VehicleDays = 30,            -- days without being opened before the trunk of a vehicle ZEX does not know is erased; 0: never
   GroundMinutes = 15,          -- how long a dropped item stays; 0: until the server restarts
   GroundMax = 1000,            -- the most items on the ground at the same time; 0: no limit
@@ -61,6 +62,7 @@ local DEFAULTS = {
   JoinWithoutDatabase = true,  -- false: nobody joins while the database does not answer
   MaxCharacters = 1,           -- characters per account; more than 1: a resource shows the choice (GetCharacters…)
   SaveDelay = 1000,            -- milliseconds between a change and its writing
+  BringPerSecond = 2,          -- /bringall: players moved each second
   PositionEvery = 15,          -- seconds between two readings of each position
 }
 
@@ -138,6 +140,8 @@ local function point(p)
   return POINT
 end
 
+local function colour(v) if type(v) ~= 'string' or not v:match('^#%x%x%x%x%x%x$') then return 'a colour like \'#ff2f64\'' end end
+
 local function resource(v)
   if type(v) ~= 'string' or v:find('[^%w_%-]') then return 'the name of a resource, or \'\'' end
 end
@@ -152,6 +156,10 @@ local RULES = {
     for _, id in pairs(l) do if type(id) ~= 'string' or not id:match('^%w+:%w+$') then return 'licenses, like { \'license:abcd\' }' end end
   end,
   Start = point,
+  Starts = function(l)
+    if type(l) ~= 'table' then return 'a list of places' end
+    for _, p in pairs(l) do if point(p) then return 'places like ' .. POINT end end
+  end,
   StartMoney = function(l) if type(l) ~= 'table' then return '{ money = 500, bank = 5000 }' end end,
   Death = {
     Mode = { 'spot', 'location', 'nearest', 'script' },
@@ -164,7 +172,7 @@ local RULES = {
   Notify = { Position = { 'minimap', 'top-right', 'top-left', 'bottom-right', 'bottom-left' }, Max = { 1, 20 },
     Accent = function(v) if type(v) ~= 'string' or not v:match('^#%x%x%x%x%x%x$') then return 'a colour like \'#cf1236\'' end end },
   Resources = { Notify = resource, Interact = resource, Target = resource, Death = resource, Inventory = resource, Character = resource },
-  NameTags = { Show = { 'character', 'id', 'name' }, Distance = { 1, 100 }, Max = { 1, 32 } },
+  NameTags = { Show = { 'character', 'id', 'name' }, Distance = { 1, 100 }, Max = { 1, 32 }, VoiceColor = colour },
   Status = { Hunger = { PerMinute = { 0, 100 }, Damage = { 0, 100 } }, Thirst = { PerMinute = { 0, 100 }, Damage = { 0, 100 } }, DamageEvery = { 5, 3600 }, AfterDeath = { -1, 100 }, Regen = { 0, 100 }, RegenEvery = { 5, 3600 }, RegenAbove = { 0, 100 } },
   -- Read by modules/elevators/server.lua, line by line: a floor with a mistake stays closed.
   Elevators = function(l) if type(l) ~= 'table' then return 'a list between { }' end end,
@@ -179,7 +187,11 @@ local RULES = {
   CameraSeconds = { 1, 60 },
   MaxMoney = { 0, 9000000000000000 },
   PayEvery = { 0, 1440 }, ItemWeight = { 0, 100000000 }, ItemSlots = { 1, 200 }, ItemDistance = { 1, 50 }, GroundMinutes = { 0, 1440 }, GroundMax = { 0, 100000 }, GroundMaxPlayer = { 0, 100000 },
-  Vehicles = { Speed = { 0.1, 2 }, EngineDamage = { 0, 10 }, Models = function(l)
+  Vehicles = { Speed = { 0.1, 2 }, EngineDamage = { 0, 10 }, PerPlayer = { 0, 100 }, CleanEvery = { 0, 1440 }, Banned = function(l)
+    local form = 'names of vehicles, like { \'rhino\', \'lazer\' }'
+    if type(l) ~= 'table' then return form end
+    for _, name in pairs(l) do if type(name) ~= 'string' or not name:match('^[%w_]+$') then return form end end
+  end, Models = function(l)
     local form = 'lines like { models = { \'sultan\' }, Speed = 0.8, EngineDamage = 2 }, Speed from 0.1 to 2, EngineDamage from 0 to 10'
     if type(l) ~= 'table' then return form end
     local function between(n, low, high) return n == nil or type(n) == 'number' and n >= low and n <= high end
@@ -199,7 +211,7 @@ local RULES = {
       if type(word) ~= 'string' or not word:match('^[%l%d_]+$') or type(name) ~= 'string' then return 'lines like rain = \'rain\', with a word in small letters on the left' end
     end
   end,
-  WeatherSeconds = { 0, 3600 }, CommandsPer10s = { 1, 1000 }, StaffHistoryDays = { 0, 36500 }, SaveDelay = { 100, 60000 }, MaxCharacters = { 1, 20 }, PositionEvery = { 1, 3600 },
+  WeatherSeconds = { 0, 3600 }, CommandsPer10s = { 1, 1000 }, StaffHistoryDays = { 0, 36500 }, SaveDelay = { 100, 60000 }, MaxCharacters = { 1, 20 }, BringPerSecond = { 1, 20 }, PositionEvery = { 1, 3600 },
 }
 local KINDS = { number = 'a number', string = 'a text between quotes', boolean = 'true or false', table = 'a list between { }' }
 

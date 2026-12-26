@@ -1,6 +1,7 @@
 -- The settings of your server. Restart the server after a change.
 -- Everything else has a good value: to change one, add its line here (README.md, "Every other setting").
 
+-- The language of the whole server: every ZEX script follows it, whatever the launcher of a player says.
 -- ar cs da de en es fi fr he hu id it nl no pl pt pt-PT ro ru sv tr uk zh-Hans zh-Hant
 Config.Language = 'en'
 
@@ -13,6 +14,10 @@ Config.StrictRanks = false   -- true: every staff command only on players below 
 -- Players
 -- Where a new player starts. h: the way they face. /coords shows where you are.
 Config.Start = { x = -2152.20, y = -5613.62, z = 4.84, h = 186.0 }
+-- Several places instead: each new player starts at one of them, drawn at random. Empty: Config.Start.
+Config.Starts = {
+  -- { x = 0.0, y = 0.0, z = 0.0, h = 0.0 },
+}
 Config.StartMoney = { money = 500, bank = 5000 }                     -- what a new player owns
 Config.Camera = 'always'    -- the camera from the sky: 'always', 'new' (the first time only) or 'never'
 Config.MaxCharacters = 1    -- per account. More than 1: README.md, "Several characters"
@@ -59,6 +64,9 @@ Config.Vehicles = {
   Models = {                -- other values for some models, one line for each group
     -- { models = { 'ambulance', 'ambulance2' }, Speed = 1.2, EngineDamage = 0.5 },
   },
+  Banned = {},              -- vehicles nobody can have, by the name of /car: { 'rhino', 'lazer' }
+  PerPlayer = 0,            -- the most each player can have out: the oldest empty one goes. 0: no limit
+  CleanEvery = 0,           -- minutes between two removals of the empty vehicles, announced. 0: never
 }
 
 -- The parts of ZEX. false: off, for example to use your own resource.
@@ -86,6 +94,9 @@ Config.NameTags = {
   Show = 'character',       -- 'character', 'id' (their number) or 'name' (their ZexM account)
   Distance = 12,            -- metres
   CanHide = true,           -- true: a player can hide them, for themselves only, with /nametag
+  Number = false,           -- true: the number of the player before the name: [12] Ana Lopez
+  Health = false,           -- true: a health bar under the name
+  Voice = false,            -- true: the name changes colour while the player talks
 }
 
 -- The elevators: set 6m_ascenseurs 1 in config.cfg. Without a line here, every floor is open.

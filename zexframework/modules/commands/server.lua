@@ -14,7 +14,7 @@ local TARGET_OR_ME = { name = 'player', type = 'player', act = 'any', optional =
 -- The player object, or nil after answering that their data is not here.
 local function loaded(src, id)
   local p = ZEX.GetPlayer(id)
-  if not p then answer(src, T('player_loading'), 'error') end
+  if not p then answer(src, ZEX.NotLoaded(src, id), 'error') end
   return p
 end
 -- The words of each refusal are in locales: "no_money", "no_weight"…
@@ -197,6 +197,7 @@ add('revive', function(src, args)
 end, { TARGET_OR_ME })
 
 add('heal', function(src, args)
+  if SixM.AllowHealing then SixM.AllowHealing(args.player, 10) end   -- their game heals them: not a cheat
   if not ZEX.Revive(args.player) then TriggerClientEvent('zex:do', args.player, 'heal') end
   if ZEX.FillStatuses then ZEX.FillStatuses(args.player) end
   answer(src, T('healed', GetPlayerName(args.player)), 'success')
@@ -266,7 +267,7 @@ add('unstuck', function(src, args)
   local c = l and l[1]
   if not c then return answer(src, T(l and 'no_account' or 'no_database'), 'error') end
   if Config.StrictRanks and not R.CanActOnAccount(src, c.identifier, c.user_group) then return answer(src, T('higher', c.name), 'error') end
-  local start, ok = ZEX.Copy(Config.Start), nil
+  local start, ok = ZEX.StartPoint(), nil
   local function move(death)   -- who left dead comes back where they fell
     if type(death) == 'table' then death.x, death.y, death.z, death.h = start.x, start.y, start.z, start.h end
     return death
@@ -305,7 +306,17 @@ add('tpm', inGame(function(src)
   if SixM.SetPlayerAuthority then SixM.SetPlayerAuthority(src, 'teleport', 15) end   -- their game does the move
   TriggerClientEvent('zex:do', src, 'tpm')
 end))
-add('god', inGame(function(src) TriggerClientEvent('zex:do', src, 'god') end))
+-- The server holds it, so that it ends at once with the rank, the job or the character that opened it.
+local gods = {}
+local function god(src, yes)
+  gods[src] = yes or nil
+  TriggerClientEvent('zex:do', src, 'god', yes)
+end
+add('god', inGame(function(src) god(src, not gods[src]) end))
+AddEventHandler('playerDropped', function() gods[tonumber(source)] = nil end)
+for _, e in ipairs({ 'zex:groupChanged', 'zex:jobChanged', 'zex:characterSwitched' }) do
+  AddEventHandler(e, function(src) if gods[src] and not ZEX.MayUse(src, 'god') then god(src, false) end end)
+end
 -- Their game says which vehicle; the server deletes it for everyone, even when it belongs to another player.
 local deleting = {}   -- source → until when their game can answer, once
 add('dv', inGame(function(src)
@@ -327,7 +338,11 @@ add('fix', inGame(function(src)
   if id then ZEX.RepairVehicle(id) end   -- for everyone, and its engine
 end))
 add('car', inGame(function(src, args)
-  TriggerClientEvent('zex:do', src, 'car', ZEX.FindVehicle(args.model))
+  local name, first = ZEX.FindVehicle(args.model)
+  if ZEX.IsVehicleBanned and ZEX.IsVehicleBanned(name) then return answer(src, T('vehicle_banned'), 'error') end
+  -- Their game makes it: the server says yes to this one vehicle, even with 6m_creation_stricte. A ready look can be any vehicle.
+  if SixM.AllowCreation then SixM.AllowCreation(src, not tostring(name):find('_preset%d*$') and name or nil, 1, 20) end
+  TriggerClientEvent('zex:do', src, 'car', name, first)
 end), { { name = 'model', type = 'text', hint = 'model' } })
 
 -- World ---------------------------------------------------------------------------------------------

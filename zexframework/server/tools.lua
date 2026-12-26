@@ -68,6 +68,18 @@ function ZEX.CleanText(text, length)
   return after and text:sub(1, after - 1) or text
 end
 
+-- A text of a player that others will read: true if it has a link that is refused (config.lua of chat: LinksElsewhere). They are told why.
+ZEX.Publish('RefusesLink', function(src, text)
+  if type(text) ~= 'string' or GetResourceState('chat') ~= 'started' then return false end
+  local ok, link, why = pcall(function() return exports.chat:hasLink(text) end)   -- another chat has no hasLink
+  if not ok or link ~= true then return false end
+  if src then ZEX.Notify(src, why, 'error') end
+  return true
+end)
+
+-- The name of a player, as the others read it: their number in place of a link.
+function ZEX.ShownName(src, name) return name and ZEX.RefusesLink(nil, name) and ('[%d]'):format(src) or name end
+
 -- A value the database can keep: no function, not too deep. Returns its copy, or nil.
 function ZEX.Storable(v, depth)
   depth = depth or 0

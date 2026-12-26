@@ -82,6 +82,7 @@ job and the rank, the player can be away: `#45` or `license:…`.
 | `/watch [player]` | watch a player, unseen; alone: go back | admin, superadmin, owner |
 | `/freeze <player>` | hold a player still, or let them go | admin, superadmin, owner |
 | `/kill <player>` | kill a player | superadmin, owner |
+| `/stopweapon [on or off]` | no weapons for anybody; again: allowed | admin, superadmin, owner |
 
 ## Moving
 
@@ -92,6 +93,7 @@ job and the rank, the player can be away: `#45` or `license:…`.
 | `/tpm` | go to the map waypoint | admin, superadmin, owner |
 | `/goto <player>` | go to a player | admin, superadmin, owner |
 | `/bring <player>` | bring a player | admin, superadmin, owner |
+| `/bringall [back or stop]` | bring everyone; back: where they were; stop | admin, superadmin, owner |
 | `/return [player]` | go back to where you were before | admin, superadmin, owner |
 | `/instance [player] [instance]` | see or change the instance of a player | admin, superadmin, owner |
 | `/unstuck <character>` | put a character back at the arrival point | admin, superadmin, owner |
@@ -102,6 +104,7 @@ job and the rank, the player can be away: `#45` or `license:…`.
 |---|---|---|
 | `/car <vehicle>` | spawn a vehicle | admin, superadmin, owner |
 | `/dv` | delete a vehicle | admin, superadmin, owner |
+| `/dvall [metres, all or empty]` | delete the vehicles around you, all or empty | admin, superadmin, owner |
 | `/fix` | repair a vehicle | admin, superadmin, owner |
 
 ## World
@@ -119,6 +122,7 @@ job and the rank, the player can be away: `#45` or `license:…`.
 | `/character <player>` | ask a player to make their character again | admin, superadmin, owner | the same, `Config.Again` |
 | `/testperso`, `/testpieces`, `/photopieces` | tools to prepare the clothes | **off**; then owner, or admin and above | the same: `Enabled = true` |
 | `/clear` | empty your own chat | everyone | `chat/config.lua` |
+| `/stopchat` | hide or show arrivals and departures, for yourself | everyone | `chat/config.lua` |
 
 A line with the name of one of the first three in `config.commands.lua` comes before what the script says.
 

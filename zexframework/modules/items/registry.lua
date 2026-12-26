@@ -134,7 +134,7 @@ if not ZEX.Module('items') then
   ZEX.Publish('GetItems', function() return {} end)
   ZEX.Publish('GetDrops', function() return {} end)
   ZEX.Publish('GetItemSettings', function() return nil end)
-  for _, name in ipairs({ 'addItem', 'removeItem', 'canCarryItem', 'setItemData', 'setMaxWeight', 'useItem', 'giveItem', 'dropItem', 'placeItem',
+  for _, name in ipairs({ 'addItem', 'removeItem', 'canCarryItem', 'setItemData', 'setMaxWeight', 'useItem', 'giveItem', 'dropItem', 'leaveItem', 'placeItem',
     'pickupItem', 'moveItem', 'openStash', 'closeStash', 'renameItem', 'openVehicle', 'openDrop', 'openPlayer' }) do M[name] = off end
   for _, name in ipairs({ 'getItemCount', 'getWeight', 'getMaxWeight' }) do M[name] = function() off() return 0 end end
   function M.getInventory() off() return {} end

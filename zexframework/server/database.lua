@@ -284,7 +284,7 @@ function Database.Start(ready)
         if state == 'no_database' then
           print('^3To connect it: set mysql_connection_string "mysql://user:password@127.0.0.1:3306/database" in server.cfg, before the ensure lines.^7')
         elseif state == 'unreachable' and GetConvar('mysql_connection_string', ''):match('@127%.0%.0%.1') then
-          print('^3The database is on this machine and is not started. Local server of ZexM: close this window and start Demarrer.cmd, it starts both.^7')
+          print('^3The database is on this machine and is not started. Server and database made by the ZexM launcher: stop the server there, then start it again, the launcher starts both. Any other database: start it, ZEX connects by itself.^7')
         end
       end
       Wait(3000)

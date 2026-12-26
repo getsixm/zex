@@ -1,0 +1,193 @@
+-- Too many vehicles: /dvall, and what Config.Vehicles asks for.
+--   Banned       refused by /car; made another way, removed
+--   PerPlayer    above it, the oldest empty one of this player goes, never with somebody close to it
+--   CleanEvery   the empty ones go every so many minutes, announced one minute before
+-- By itself ZEX never removes a vehicle of zex_vehicles (it belongs to a character) nor one made by a script of the server.
+local T, S = ZEX.Text, Config.Vehicles
+local CLOSE, AT_ONCE = 40.0, 10   -- metres; vehicles removed before a short rest
+
+local banned = {}
+for _, name in pairs(S.Banned) do banned[name:lower()] = true end
+-- A name to spawn, or a ready look of one: "lazer_x_preset1".
+function ZEX.IsVehicleBanned(name)
+  name = tostring(name):lower()
+  if banned[name] then return true end
+  for b in pairs(banned) do if name:sub(1, #b + 1) == b .. '_' and name:find('_preset%d*$') then return true end end
+  return false
+end
+
+-- How many people are inside; f(id) for each.
+local function inside(v, f)
+  local n = 0
+  for seat = -1, 15 do
+    local ped = GetPedInVehicleSeat(v, seat)
+    if ped and ped ~= 0 then
+      n = n + 1
+      if f then for _, id in ipairs(GetPlayers()) do if GetPlayerPed(id) == ped then f(tonumber(id)) break end end end
+    end
+  end
+  return n
+end
+-- Their own game puts them beside the vehicle, as with /dv.
+local function getOut(v, text)
+  return inside(v, function(id)
+    if text then ZEX.Notify(id, text, 'error') end
+    TriggerClientEvent('zex:do', id, 'dv')
+  end)
+end
+local function delete(list, empty)
+  local n = 0
+  for i, v in ipairs(list) do
+    if not empty or inside(v) == 0 then DeleteEntity(v) n = n + 1 end   -- somebody got in meanwhile: it stays
+    if i % AT_ONCE == 0 then Wait(250) end
+  end
+  return n
+end
+
+-- The number of a vehicle: who made it (1: the server), then its turn. The smallest of a player is their oldest.
+local function maker(v) return v >> 16 end
+
+-- The keys of the vehicles that belong to characters, or nil: the database does not answer, so nothing is removed.
+local function owned()
+  local keys = {}
+  if not ZEX.Module('vehicles') then return keys end
+  local l = ZEX.Database.Read("SELECT vehicle_key FROM zex_vehicles WHERE vehicle_key <> ''")
+  if not l then return nil end
+  for _, row in ipairs(l) do keys[row.vehicle_key] = true end
+  return keys
+end
+local function belongs(v, keys)
+  if not next(keys) then return false end
+  local info = SixM.GetNetworkVehicle and SixM.GetNetworkVehicle(v)
+  return info and info.key and keys[info.key] or false
+end
+
+-- /dvall ---------------------------------------------------------------------------------------------
+
+if ZEX.Module('commands') then
+  local busy = false
+  ZEX.Command('dvall', function(src, args)
+    local what = (args.zone or '50'):lower()
+    local radius = tonumber(what)
+    if not radius and what ~= 'all' and what ~= 'empty' or radius and not (radius > 0) then return false end
+    if radius and src == 0 then return ZEX.Answer(src, T('in_game_only'), 'error') end
+    local at = radius and ZEX.GetPlayerCoords(src)
+    if radius and not at then return ZEX.Answer(src, T('no_position'), 'error') end
+    if busy then return ZEX.Answer(src, T('dvall_going'), 'error') end
+    busy = true
+    CreateThread(function()
+      local ok, problem = pcall(function()
+        local list, out = {}, 0
+        for _, v in ipairs(GetAllVehicles()) do
+          local take = what ~= 'empty' or inside(v) == 0
+          if radius then
+            local p = GetEntityCoords(v)
+            take = #(vector3(p.x, p.y, p.z) - vector3(at.x, at.y, at.z)) <= radius and ZEX.SameInstanceAsVehicle(src, v)
+          end
+          if take then list[#list + 1] = v end
+        end
+        if what ~= 'empty' then for _, v in ipairs(list) do out = out + getOut(v) end end
+        if out > 0 then Wait(700) end
+        local n = delete(list, what == 'empty')
+        if src == 0 or DoesPlayerExist(src) then ZEX.Answer(src, T('dvall_done', n), 'success') end
+      end)
+      busy = false
+      if not ok then print('^1/dvall: ' .. tostring(problem) .. '^7') end
+    end)
+  end, { { name = 'zone', optional = true, hint = 'dvall' } })
+end
+
+-- By itself ------------------------------------------------------------------------------------------
+
+local function empties(keys)
+  local l = {}
+  for _, v in ipairs(GetAllVehicles()) do
+    if maker(v) > 1 and inside(v) == 0 and not belongs(v, keys) then l[#l + 1] = v end
+  end
+  return l
+end
+
+if S.CleanEvery > 0 then
+  local function round()
+    local keys = owned()
+    if not keys or #empties(keys) == 0 then return Wait(60000) end   -- nothing to remove: nothing is said
+    ZEX.Notify(-1, T('clean_minute'), 'announce', 50, T('clean_title'))
+    Wait(50000)
+    ZEX.Notify(-1, T('clean_seconds'), 'announce', 10, T('clean_title'))
+    Wait(10000)
+    keys = owned()   -- one may have been bought meanwhile
+    if keys then print(('%d empty vehicle(s) removed'):format(delete(empties(keys), true))) end
+  end
+  CreateThread(function()
+    while true do
+      Wait(math.max(0, math.floor((S.CleanEvery - 1) * 60000)))
+      local ok, problem = pcall(round)
+      if not ok then print('^1vehicles: ' .. tostring(problem) .. '^7') Wait(60000) end
+    end
+  end)
+end
+
+local told = {}   -- the banned ones already said, while they are there
+local function removeBanned()
+  local l, now = {}, {}
+  for _, v in ipairs(GetAllVehicles()) do
+    local model = (GetEntityModel(v) or 0) & 0xFFFFFFFF
+    if S.models[model] then
+      getOut(v, not told[v] and T('vehicle_banned') or nil)
+      l[#l + 1], now[v] = v, true
+      if not told[v] then print(('banned vehicle removed: %s, made by %s'):format(S.models[model], maker(v) == 1 and 'the server' or maker(v))) end
+    end
+  end
+  told = now
+  if l[1] then Wait(100) delete(l) end
+end
+
+local function removeExtra()
+  local of, people, keys = {}, nil, nil
+  for _, v in ipairs(GetAllVehicles()) do
+    local who = maker(v)
+    if who > 1 then of[who] = of[who] or {} table.insert(of[who], v) end
+  end
+  for _, l in pairs(of) do
+    if #l > S.PerPlayer then
+      if not people then
+        people = {}
+        for _, id in ipairs(GetPlayers()) do people[#people + 1] = ZEX.GetPlayerCoords(tonumber(id)) end
+      end
+      local free = {}   -- those that can go: empty, nobody close
+      for _, v in ipairs(l) do
+        local p, seen = GetEntityCoords(v), inside(v) > 0
+        for _, q in ipairs(people) do seen = seen or #(vector3(p.x, p.y, p.z) - vector3(q.x, q.y, q.z)) < CLOSE end
+        if not seen then free[#free + 1] = v end
+      end
+      if free[1] then   -- the database is only asked then
+        keys = keys or owned()
+        if not keys then return end
+        local left = -S.PerPlayer
+        for _, v in ipairs(l) do if not belongs(v, keys) then left = left + 1 end end
+        table.sort(free)
+        for _, v in ipairs(free) do
+          if left <= 0 then break end
+          if not belongs(v, keys) and inside(v) == 0 then DeleteEntity(v) left = left - 1 end
+        end
+      end
+    end
+  end
+end
+
+if next(banned) or S.PerPlayer > 0 then
+  S.models = {}
+  for name in pairs(banned) do S.models[GetHashKey(name) & 0xFFFFFFFF] = name end
+  CreateThread(function()
+    local turn = 0
+    while true do
+      Wait(250)
+      turn = (turn + 1) % 8   -- the banned ones four times a second, the extra ones every two seconds
+      local ok, problem = pcall(function()
+        if next(banned) then removeBanned() end
+        if turn == 0 and S.PerPlayer > 0 then removeExtra() end
+      end)
+      if not ok then print('^1vehicles: ' .. tostring(problem) .. '^7') Wait(30000) end
+    end
+  end)
+end

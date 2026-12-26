@@ -67,12 +67,15 @@ add('noclip', function(src)
   if src == 0 then return answer(src, T('in_game_only'), 'error') end
   fly(src, not flying[src])
 end)
-AddEventHandler('zex:groupChanged', function(src) if flying[src] and not ZEX.MayUse(src, 'noclip') then fly(src, false) end end)
+-- Their rank, their job or their character changed.
+for _, e in ipairs({ 'zex:groupChanged', 'zex:jobChanged', 'zex:characterSwitched' }) do
+  AddEventHandler(e, function(src) if flying[src] and not ZEX.MayUse(src, 'noclip') then fly(src, false) end end)
+end
 
 if ZEX.Module('items') then
   add('clearinventory', function(src, args)
     local p = ZEX.GetPlayer(args.player)
-    if not p then return answer(src, T('player_loading'), 'error') end
+    if not p then return answer(src, ZEX.NotLoaded(src, args.player), 'error') end
     for _, item in ipairs(p.getInventory()) do
       if not Config.Accounts[item.name] then p.removeItem(item.name, item.count, item.slot) end   -- money as an item stays
     end

@@ -81,9 +81,11 @@ for name, v in pairs(Config.Texts) do
 end
 for name, texts in pairs(others) do parts[name] = texts end
 ZEX.SetTexts(Config.Language, parts)
+-- One language for every ZEX script: those that keep their own words (zex_proximity, zex_phone…) read it here, on both sides.
+SetConvarReplicated('zex_language', Config.Language)
 
--- The texts in the language of one player (SixM.GetLanguage() in their game), for the screens that can
--- speak it: English, then locales/<language>.lua, then your words of Config.Texts. Read once per language.
+-- The texts in another language than the one of the server, for the scripts of other creators (no ZEX script asks for
+-- them: they all speak Config.Language): English, then locales/<language>.lua, then your words of Config.Texts. Read once per language.
 -- The launcher writes 'fr', 'pt' (Brazil), 'pt-PT', 'zh-Hans' or 'zh-Hant'. Without its file, 'pt-PT' gets
 -- 'pt'; a language without any file in locales/ gets the one of the server.
 local byLanguage = { [Config.Language] = parts }

@@ -2,9 +2,12 @@
 --   Config.NameTags.Show = 'character'   first name and last name (no character yet: no name)
 --                          'id'          the number of the player
 --                          'name'        the name of their ZexM account
+--   Config.NameTags.Number, Health, Voice   the number before it, a health bar, another colour while they talk
 --   Config.NameTags.CanHide      /nametag, for the player who types it
 if not ZEX.Module('nametags') then return end
 local KIND = Config.NameTags.Show
+local MORE = Config.NameTags.Number or Config.NameTags.Health or Config.NameTags.Voice
+local PLAIN = KIND == 'name' and not MORE   -- the name of the account alone: ZexM knows it already
 local labels = {}   -- player → text; nothing for a player without a name to show
 
 -- The script that wrote the names before this part. While it runs, it alone shows them: never two names on one head.
@@ -32,17 +35,26 @@ AddEventHandler('onResourceStop', function(name)
 end)
 hold(runs)
 
-local function labelOf(src)
-  if KIND == 'id' then return tostring(src) end
+local function nameOf(src)
+  if KIND == 'name' then return GetPlayerName(src) end
   local p = KIND == 'character' and ZEX.GetPlayer(src)
   local i = p and p.getIdentity()
   local text = i and ('%s %s'):format(i.firstname or '', i.lastname or ''):match('^%s*(.-)%s*$') or ''
   return text ~= '' and text or nil
 end
+local function labelOf(src)
+  if KIND == 'id' then return tostring(src) end
+  local name = nameOf(src)
+  local shown = ZEX.ShownName(src, name)
+  if shown ~= name then return shown end   -- a link: only the number
+  if PLAIN then return nil end               -- ZexM writes it
+  if not Config.NameTags.Number then return name end
+  return name and ('[%d] %s'):format(src, name) or ('[%d]'):format(src)
+end
 
 -- Sent only when it changes.
 local function refresh(src)
-  if KIND == 'name' or not DoesPlayerExist(src) then return end
+  if not DoesPlayerExist(src) then return end
   local now = labelOf(src)
   if labels[src] == now then return end
   labels[src] = now
@@ -60,10 +72,11 @@ end)
 
 -- The scripts of a player are there: what they need to start.
 function ZEX.NameTags()
-  if KIND ~= 'name' then for _, id in ipairs(GetPlayers()) do refresh(tonumber(id)) end end
+  for _, id in ipairs(GetPlayers()) do refresh(tonumber(id)) end
   local list = {}
   for id, text in pairs(labels) do list[#list + 1] = { id = id, text = text } end
-  return { show = KIND, distance = Config.NameTags.Distance, max = Config.NameTags.Max, hide = Config.NameTags.CanHide, wait = waits, list = list }
+  local more = Config.NameTags
+  return { show = PLAIN and 'name' or KIND == 'name' and 'account' or KIND, health = more.Health, voice = more.Voice and more.VoiceColor or nil, distance = Config.NameTags.Distance, max = Config.NameTags.Max, hide = Config.NameTags.CanHide, wait = waits, list = list }
 end
 
 if not Config.NameTags.CanHide then return end

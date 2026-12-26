@@ -14,3 +14,12 @@ RegisterNetEvent('zex:settings', function(s)
   for _, p in ipairs(s.mapnames or {}) do name(p.id, p.text) end
 end)
 RegisterNetEvent('zex:mapname', name)
+
+-- The name of the account of another player, to show it: their number if it is a link. id: their number on the server.
+local links = {}
+RegisterNetEvent('zex:linkName', function(id, on) links[id] = on or nil end)
+RegisterNetEvent('zex:settings', function(s)
+  links = {}
+  for _, id in ipairs(s.linkNames or {}) do links[id] = true end
+end)
+ZEX.Publish('ShownName', function(id, account) return links[id] and ('[%d]'):format(id) or account end)

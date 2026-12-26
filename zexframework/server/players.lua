@@ -11,6 +11,8 @@ local sessions = {}      -- player id → { src, identifier, name, object, recor
 local records = S.units  -- identifier → record; kept after leaving as long as it is not written
 local newcomers = {}     -- player id → true: they just joined, they must be placed
 local ready = {}         -- player id → since when their scripts run
+local left = {}          -- identifier → when they left the world: after a cut, their game joins again by itself
+local CUT = 600000       -- milliseconds: after that, who comes back is placed like anyone who joins
 Players.inGame = {}      -- player id → true: their character is in the world
 local LONGEST = 300      -- seconds: after that, the server no longer waits for their game to say it
 
@@ -203,6 +205,7 @@ local function freeRecord(s)
   end
 end
 
+local waits = {}   -- player id → true: their record is asked for again in a moment
 -- Opens the session of a player who is here. Nothing if it is already loaded or without a database.
 local function load(src)
   if not Database.ready or sessions[src] or not DoesPlayerExist(src) then return end
@@ -225,7 +228,9 @@ local function load(src)
   end
   if not r then
     sessions[src] = nil
-    return SetTimeout(5000, function() load(src) end)
+    if waits[src] then return end
+    waits[src] = true
+    return SetTimeout(5000, function() waits[src] = nil load(src) end)
   end
   r.session, s.record = s, r
   s.object = ZEX.Protect(s, Fields, Methods)
@@ -300,6 +305,33 @@ function Players.Switch(s, wanted)
   return true
 end
 
+-- Someone in the world without their data: after a cut, a game joins again by itself under another number, and its first
+-- message can be lost. The server does not wait for it. Also asked by the first command that needs the data (outage.lua).
+function Players.LoadMissing(src)
+  if Database.ready and not sessions[src] and not waits[src] and DoesPlayerExist(src) then CreateThread(function() load(src) end) end
+end
+CreateThread(function()
+  local since = {}
+  while true do
+    Wait(3000)
+    local now, seen = GetGameTimer(), {}
+    if Database.ready then
+      for _, id in ipairs(GetPlayers()) do
+        local src = tonumber(id)
+        if src and not sessions[src] and not waits[src] and (ready[src] or ZEX.GetPlayerCoords(src)) then
+          seen[src] = since[src] or now
+          if now - seen[src] >= 5000 then
+            seen[src] = now
+            print(('^3%s (%d): in the world without their data, it is read now^7'):format(GetPlayerName(src) or '?', src))
+            Players.LoadMissing(src)
+          end
+        end
+      end
+    end
+    since = seen
+  end
+end)
+
 -- What the game of the player receives.
 function Methods.toData(s)
   local labels = {}
@@ -342,8 +374,14 @@ function ZEX.WhenReady(src)
   if ZEX.SendCommands then ZEX.SendCommands(src) end
 end
 
-RegisterNetEvent('zex:ready', function()
+RegisterNetEvent('zex:ready', function(here)
   local src = source
+  -- Back from a cut: their character never left the world, it stays where it is. Their game says it, and it counts only if the
+  -- server saw this account play here a moment ago.
+  if here == true and newcomers[src] and not ready[src] then
+    local id = Players.Identifier(src)
+    if id and left[id] and GetGameTimer() - left[id] < CUT then newcomers[src] = nil end
+  end
   ready[src] = ready[src] or GetGameTimer()
   TriggerClientEvent('zex:settings', src, {
     language = Config.Language, texts = ZEX.PlayerTexts(),
@@ -351,7 +389,8 @@ RegisterNetEvent('zex:ready', function()
     waypoint = ZEX.Module('waypoint') == true,
     nametags = ZEX.NameTags and ZEX.NameTags() or nil,
     elevators = ZEX.Elevators and ZEX.Elevators(src) or nil,
-    mapnames = ZEX.MapNames(src),
+    mapnames = ZEX.MapNames(src), linkNames = ZEX.LinkNames(),
+    noWeapons = ZEX.WeaponsStopped and ZEX.WeaponsStopped() or nil,
     -- Nothing will place them: ZEX does not do it, or they were playing before this start of ZEX.
     arrived = not ZEX.Module('spawn') or newcomers[src] == nil,
   })
@@ -383,6 +422,9 @@ end)
 AddEventHandler('playerDropped', function()
   local src = tonumber(source)
   local s = sessions[src]
+  local now, id = GetGameTimer(), s and s.identifier or Players.Identifier(src)
+  for k, at in pairs(left) do if now - at >= CUT then left[k] = nil end end
+  if id and Players.inGame[src] then left[id] = now end
   if s and s.record then
     Players.ReadPosition(s)
     ZEX.Death.Leaving(s)

@@ -35,8 +35,11 @@ function actions.heal()
   SetEntityHealth(ped, max > 0 and max or 200)
 end
 
-function actions.god()
-  invincible = not invincible
+-- on: what the server wants. Nothing from an older one: the other way round.
+function actions.god(on)
+  if on == nil then on = not invincible end
+  if on == invincible then return end
+  invincible = on
   local ped = PlayerPedId()
   SetEntityInvincible(ped, invincible)
   ZEX.Notify(T(invincible and 'god_on' or 'god_off'))
@@ -215,6 +218,22 @@ local function closeNames(name, first)
   return names
 end
 
+local MODEL_WAIT, MODEL_TELL = 25000, 2000   -- ms: a slow PC reads a vehicle for a long time; told after 2 s
+local loading = false   -- one /car at a time
+
+-- The model, in memory. false: not in time.
+local function readModel(model)
+  RequestModel(model)
+  local from, told = GetGameTimer(), false
+  while not HasModelLoaded(model) do
+    local spent = GetGameTimer() - from
+    if spent > MODEL_WAIT then SetModelAsNoLongerNeeded(model) return false end
+    if not told and spent > MODEL_TELL then told = true ZEX.Notify(T('vehicle_loading'), 'info', 6) end
+    Wait(50)
+  end
+  return true
+end
+
 -- A vehicle, or a ready look of one ("cheetah2_excon_artpuzzle_preset1"): ZexM finds its vehicle itself.
 function actions.car(name, first)
   name = tostring(name)
@@ -225,11 +244,14 @@ function actions.car(name, first)
     if #names == 0 then return ZEX.Notify(T('unknown_vehicle', name), 'error') end
     return ZEX.Notify(T('unknown_vehicle_close', name, table.concat(names, ', ')), 'error', 8)
   end
-  RequestModel(model)
-  local stop = GetGameTimer() + 5000
-  while not look and not HasModelLoaded(model) do
-    if GetGameTimer() > stop then return ZEX.Notify(T('vehicle_failed'), 'error') end
-    Wait(50)
+  if look then RequestModel(model)
+  else
+    if loading then return ZEX.Notify(T('vehicle_loading'), 'info', 6) end
+    loading = true
+    local ok, there = pcall(readModel, model)
+    loading = false   -- a refusal or a failure never blocks the next one
+    if not ok then print('/car: ' .. tostring(there)) end
+    if not ok or not there then return ZEX.Notify(T('vehicle_failed'), 'error') end
   end
   local ped = PlayerPedId()
   local p, h = GetEntityCoords(ped), GetEntityHeading(ped)

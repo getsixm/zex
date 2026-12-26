@@ -70,6 +70,7 @@ Config.Commands = {
   watch         = { enabled = true, name = 'watch',         access = { 'admin', 'superadmin', 'owner' }  },   -- watch a player, unseen; alone: go back
   freeze        = { enabled = true, name = 'freeze',        access = { 'admin', 'superadmin', 'owner' }  },   -- hold a player still, or let them go
   kill          = { enabled = true, name = 'kill',          access = { 'superadmin', 'owner' }           },   -- kill a player
+  stopweapon    = { enabled = true, name = 'stopweapon',    access = { 'admin', 'superadmin', 'owner' }  },   -- no weapons for anybody; again: allowed
 
   -- Moving
   coords        = { enabled = true, name = 'coords',        access = 'everyone'                          },   -- see your position
@@ -77,6 +78,7 @@ Config.Commands = {
   tpm           = { enabled = true, name = 'tpm',           access = { 'admin', 'superadmin', 'owner' }  },   -- go to the map waypoint
   ['goto']      = { enabled = true, name = 'goto',          access = { 'admin', 'superadmin', 'owner' }  },   -- go to a player
   bring         = { enabled = true, name = 'bring',         access = { 'admin', 'superadmin', 'owner' }  },   -- bring a player
+  bringall      = { enabled = true, name = 'bringall',      access = { 'admin', 'superadmin', 'owner' }  },   -- bring everyone; back: where they were; stop
   ['return']    = { enabled = true, name = 'return',        access = { 'admin', 'superadmin', 'owner' }  },   -- go back to where you were before
   instance      = { enabled = true, name = 'instance',      access = { 'admin', 'superadmin', 'owner' }  },   -- see or change the instance of a player
   unstuck       = { enabled = true, name = 'unstuck',       access = { 'admin', 'superadmin', 'owner' }  },   -- put a character back at the arrival point
@@ -84,6 +86,7 @@ Config.Commands = {
   -- Vehicles
   car           = { enabled = true, name = 'car',           access = { 'admin', 'superadmin', 'owner' }  },   -- spawn a vehicle
   dv            = { enabled = true, name = 'dv',            access = { 'admin', 'superadmin', 'owner' }  },   -- delete a vehicle
+  dvall         = { enabled = true, name = 'dvall',         access = { 'admin', 'superadmin', 'owner' }  },   -- delete the vehicles around you, all or empty
   fix           = { enabled = true, name = 'fix',           access = { 'admin', 'superadmin', 'owner' }  },   -- repair a vehicle
 
   -- World

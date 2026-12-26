@@ -43,6 +43,11 @@ function ZEX.MayUse(src, key)
   for _, c in pairs(commands) do if c.key == key then return ZEX.HasAccess(src, c.access) end end
   return false
 end
+-- The same for another resource (chat: the staff). A command that is off still says who the staff is.
+ZEX.Publish('CanUseCommand', function(src, key)
+  local c = type(key) == 'string' and C[key]
+  return type(c) == 'table' and c.access ~= nil and ZEX.HasAccess(src, c.access)
+end)
 -- A text that names commands (« /bills »): with the names of this server.
 function ZEX.WithCommandNames(text)
   return (text:gsub('/(%l+)', function(key) return C[key] and C[key].name and '/' .. C[key].name or nil end))

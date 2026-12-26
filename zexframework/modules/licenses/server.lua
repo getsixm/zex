@@ -89,7 +89,7 @@ local answer, add = ZEX.Answer, ZEX.Command
 local function command(has)
   return function(src, args)
     local p = ZEX.GetPlayer(args.player)
-    if not p then return answer(src, T('player_loading'), 'error') end
+    if not p then return answer(src, ZEX.NotLoaded(src, args.player), 'error') end
     local name = tostring(args.license):lower()
     local ok, why = (has and p.addLicense or p.removeLicense)(name)
     local label = Licenses.Label(name)

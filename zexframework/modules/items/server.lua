@@ -53,6 +53,7 @@ for name, method in pairs({ move = 'moveItem', give = 'giveItem', drop = 'dropIt
       if GetGameTimer() - (dropped[src] or -1000) < 250 then return false, 'fast' end
       dropped[src] = GetGameTimer()
     end
+    if name == 'rename' and ZEX.RefusesLink(src, (select(2, ...))) then return true end   -- already told
     return M[method](s, ...)
   end)
 end

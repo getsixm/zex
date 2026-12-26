@@ -84,7 +84,7 @@ local function boss(f)
   return function(src, args)
     if src == 0 then return answer(src, T('in_game_only'), 'error') end
     local s = Players.Session(src)
-    if not s then return answer(src, T('player_loading'), 'error') end
+    if not s then return answer(src, ZEX.NotLoaded(src), 'error') end
     return f(s, args)
   end
 end
