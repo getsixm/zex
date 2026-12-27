@@ -287,6 +287,7 @@ return {
     hint_character = 'numărul lui, arătat de /id',
     hint_bringall = 'back: fiecare unde era; stop; nimic: toți aici',
     hint_stopweapon = 'on sau off; nimic: invers față de acum',
+    hint_dv = 'metri: toate din jurul tău; nimic: cel mai apropiat',
     hint_dvall = 'metri (50 dacă e gol), all sau empty: fără nimeni înăuntru',
 
     -- The names above the heads

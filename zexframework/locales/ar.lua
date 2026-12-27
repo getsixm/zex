@@ -287,6 +287,7 @@ return {
     hint_character = 'رقمها، يظهر مع /id',
     hint_bringall = 'back: كل واحد إلى مكانه السابق؛ stop؛ بلا شيء: الجميع إلى هنا',
     hint_stopweapon = 'on أو off؛ بلا شيء: عكس الوضع الحالي',
+    hint_dv = 'بالأمتار: كل المركبات حولك؛ فارغ: الأقرب',
     hint_dvall = 'بالأمتار (50 إن تُرك فارغًا)، أو all، أو empty: التي لا أحد بداخلها',
 
     -- The names above the heads

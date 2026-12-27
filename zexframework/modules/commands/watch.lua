@@ -5,12 +5,12 @@ local answer = ZEX.Answer
 local watching = {}    -- id → { who, back = { x, y, z, h, instance } }
 local returning = {}   -- id → back: sent back, not there yet
 
--- An instance made by another script with SixM.CreateInstance: ZEX does not know it. ZexM refuses the one that is closed.
+-- An instance made by another script with ZexM.CreateInstance: ZEX does not know it. ZexM refuses the one that is closed.
 local function toInstance(src, n)
   if ZEX.ToInstance(src, n) then return true end
-  if ZEX.IsOurInstance(n) or not SixM.EnterInstance then return false end
+  if ZEX.IsOurInstance(n) or not ZexM.EnterInstance then return false end
   local old = ZEX.GetInstance(src)
-  if not SixM.EnterInstance(n, src) then return false end
+  if not ZexM.EnterInstance(n, src) then return false end
   if old ~= n then TriggerEvent('zex:instanceChanged', src, n, old) end
   return true
 end

@@ -40,7 +40,7 @@ function ZEX.ToStart(src)
     ZEX.Saving.Change(s.record)
     ZEX.Death.Moved(src, p)   -- dead: else they would come back at the bad place the next time
   end
-  SixM.AllowPlayerTeleport(src, p.x, p.y, p.z)
+  ZexM.AllowPlayerTeleport(src, p.x, p.y, p.z)
   TriggerClientEvent('zex:arrivalMoved', src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0 })
 end
 
@@ -84,7 +84,7 @@ function ZEX.PlaceArrival(src, record)
   -- No character yet: the creation screen has its own camera, the arrival camera would only get in its way.
   local create = not dead and record and record.identity.dateofbirth == '' and ZEX.Provided('Character')
   local to = safe or p
-  SixM.AllowPlayerTeleport(src, to.x, to.y, to.z)
+  ZexM.AllowPlayerTeleport(src, to.x, to.y, to.z)
   TriggerClientEvent('zex:arrival', src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0, safe = safe, check = check, start = start, first = first, create = create or nil,
     camera = not dead and not create and (Config.Camera == 'always' or Config.Camera == 'new' and first)
       and { steps = Config.CameraSteps, seconds = Config.CameraSeconds } or nil })

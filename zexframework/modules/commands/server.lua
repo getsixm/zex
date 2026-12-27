@@ -197,7 +197,7 @@ add('revive', function(src, args)
 end, { TARGET_OR_ME })
 
 add('heal', function(src, args)
-  if SixM.AllowHealing then SixM.AllowHealing(args.player, 10) end   -- their game heals them: not a cheat
+  if ZexM.AllowHealing then ZexM.AllowHealing(args.player, 10) end   -- their game heals them: not a cheat
   if not ZEX.Revive(args.player) then TriggerClientEvent('zex:do', args.player, 'heal') end
   if ZEX.FillStatuses then ZEX.FillStatuses(args.player) end
   answer(src, T('healed', GetPlayerName(args.player)), 'success')
@@ -304,7 +304,7 @@ end, { { name = 'character', hint = 'character' } })
 
 add('tpm', inGame(function(src)
   remember(src)
-  if SixM.SetPlayerAuthority then SixM.SetPlayerAuthority(src, 'teleport', 15) end   -- their game does the move
+  if ZexM.SetPlayerAuthority then ZexM.SetPlayerAuthority(src, 'teleport', 15) end   -- their game does the move
   TriggerClientEvent('zex:do', src, 'tpm')
 end))
 -- The server holds it, so that it ends at once with the rank, the job or the character that opened it.
@@ -319,19 +319,41 @@ for _, e in ipairs({ 'zex:groupChanged', 'zex:jobChanged', 'zex:characterSwitche
   AddEventHandler(e, function(src) if gods[src] and not ZEX.MayUse(src, 'god') then god(src, false) end end)
 end
 -- Their game says which vehicle; the server deletes it for everyone, even when it belongs to another player.
-local deleting = {}   -- source → until when their game can answer, once
-add('dv', inGame(function(src)
-  deleting[src] = GetGameTimer() + 5000
+local FAR = 60.0       -- metres: a long plane, a driver still rolling
+-- The server looks itself. A vehicle, of the same world, close to them, and still their right.
+local function mayDelete(src, id)
+  local at, known = ZEX.GetPlayerCoords(src), false
+  for _, v in ipairs(GetAllVehicles()) do if v == id then known = true break end end
+  if not known or not at or not ZEX.MayUse(src, 'dv') or not ZEX.SameInstanceAsVehicle(src, id) then return false end
+  local p = GetEntityCoords(id)
+  return #(vector3(p.x, p.y, p.z) - vector3(at.x, at.y, at.z)) <= FAR
+end
+local deleting = {}   -- source → until when their game can answer, one time for each /dv
+add('dv', inGame(function(src, args)
+  if args.zone then   -- all those around: the right of /dvall too
+    local radius = tonumber(args.zone)
+    if not radius or not (radius > 0) then return false end
+    if not ZEX.MayUse(src, 'dvall') then return answer(src, T('refused'), 'error') end
+    return ZEX.ClearVehicles(src, 'around', radius)
+  end
+  local l = deleting[src] or {}
+  deleting[src] = l
+  l[#l + 1] = GetGameTimer() + 5000
   TriggerClientEvent('zex:do', src, 'dv')
-end))
+end), { { name = 'zone', optional = true, hint = 'dv' } })
 RegisterNetEvent('zex:dv', function(id)
   local src = source
-  local stop = deleting[src]
-  deleting[src] = nil
+  local l, stop = deleting[src] or {}, nil
+  repeat stop = table.remove(l, 1) until not stop or GetGameTimer() <= stop
   id = math.tointeger(id)
-  if not stop or GetGameTimer() > stop or not id then return end
-  if not SixM.DeleteNetworkEntity(id) then TriggerClientEvent('zex:do', src, 'dvHere', id) end   -- an older ZexM
-end, { debit = 2 })
+  if not stop or not id then return end
+  if not mayDelete(src, id) then
+    TriggerClientEvent('zex:do', src, 'dvKept', id)
+    return answer(src, T('dvall_done', 0), 'error')
+  end
+  if not ZexM.DeleteNetworkEntity(id) then return TriggerClientEvent('zex:do', src, 'dvHere', id) end   -- an older ZexM
+  TriggerClientEvent('zex:do', src, 'dvDone', id)
+end, { debit = 10 })   -- as many as the commands a player can write: 2 kept half of the vehicles there
 AddEventHandler('playerDropped', function() deleting[source] = nil end)
 add('fix', inGame(function(src)
   TriggerClientEvent('zex:do', src, 'fix')
@@ -342,7 +364,7 @@ add('car', inGame(function(src, args)
   local name, first = ZEX.FindVehicle(args.model)
   if ZEX.IsVehicleBanned and ZEX.IsVehicleBanned(name) then return answer(src, T('vehicle_banned'), 'error') end
   -- Their game makes it: the server says yes to this one vehicle, even with 6m_creation_stricte. A ready look can be any vehicle.
-  if SixM.AllowCreation then SixM.AllowCreation(src, not tostring(name):find('_preset%d*$') and name or nil, 1, 20) end
+  if ZexM.AllowCreation then ZexM.AllowCreation(src, not tostring(name):find('_preset%d*$') and name or nil, 1, 20) end
   TriggerClientEvent('zex:do', src, 'car', name, first)
 end), { { name = 'model', type = 'text', hint = 'model' } })
 
@@ -353,6 +375,6 @@ add('time', function(src, args)
   h, m = tonumber(h), tonumber(m) or 0
   if not h then return false end
   if h > 23 or m > 59 then return answer(src, T('wrong_time'), 'error') end
-  SixM.SetWorldTime(h, m)
+  ZexM.SetWorldTime(h, m)
   answer(src, T('done'), 'success')
 end, { { name = 'time', type = 'text', hint = 'time' } })

@@ -474,7 +474,7 @@ ZEX.Publish('IsUnseen', function(src) return ZEX.HasUnseen ~= nil and ZEX.HasUns
 
 -- The server orders the move: it is not taken for cheating.
 ZEX.Publish('Teleport', function(src, x, y, z, h)
-  SixM.TeleportPlayer(src, x + 0.0, y + 0.0, z + 0.0)
+  ZexM.TeleportPlayer(src, x + 0.0, y + 0.0, z + 0.0)
   if h then TriggerClientEvent('zex:heading', src, h + 0.0) end
 end)
 

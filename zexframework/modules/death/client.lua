@@ -121,7 +121,7 @@ RegisterNetEvent('zex:death', function(d)
   end
 end)
 
--- SixM.RevivePlayer, called by any resource of the server: they are not laid down again.
+-- ZexM.RevivePlayer, called by any resource of the server: they are not laid down again.
 AddEventHandler('sixm:beingRevived', function() if down then allowed = GetGameTimer() + 15000 end end)
 
 RegisterNetEvent('zex:reviveAllowed', function(ms) allowed = GetGameTimer() + ms end)

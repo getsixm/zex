@@ -80,7 +80,7 @@ ZEX.Publish('SwitchCharacter', alone(function(s, number)
   local ok, problem = Players.Switch(s, wanted)
   if not ok then return false, problem end
   -- The way of walking a script gave belongs to the character who left. An older ZexM has none.
-  if SixM.SetPlayerWalkStyle then SixM.SetPlayerWalkStyle(s.src, nil) end
+  if ZexM.SetPlayerWalkStyle then ZexM.SetPlayerWalkStyle(s.src, nil) end
   TriggerEvent('zex:characterSwitched', s.src, wanted, old)
   return true
 end))

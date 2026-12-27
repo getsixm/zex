@@ -287,6 +287,7 @@ return {
     hint_character = 'het nummer, te zien met /id',
     hint_bringall = 'back: iedereen terug naar de eigen plek; stop; niets: iedereen hierheen',
     hint_stopweapon = 'on of off; niets: omgekeerd van nu',
+    hint_dv = 'meters: alle om je heen; niets: het dichtstbijzijnde',
     hint_dvall = 'meters (50 als het leeg is), all, of empty: zonder iemand erin',
 
     -- The names above the heads

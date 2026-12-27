@@ -4,7 +4,7 @@ if ZEX.Mistakes() > 0 then
 end
 
 -- config.cfg sets the world and ZexM, config.lua sets the roleplay. They meet in two places: ZEX says
--- it, and never changes config.cfg. (6m_apparition and 6m_mort_par_le_serveur are names of SixM.)
+-- it, and never changes config.cfg. (6m_apparition and 6m_mort_par_le_serveur are names of ZexM.)
 if ZEX.Module('spawn') and GetConvar('6m_apparition', '') ~= '' then
   print('^3config.cfg: 6m_apparition is not used here, ZEX places the player (config.lua, Config.Start). Keep only one of them.^7')
 end

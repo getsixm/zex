@@ -1,13 +1,13 @@
 -- The elevators: aim with zex_target and choose the floor. Without it: the card of zex_interact, E and the arrows. Without
--- both: /floor. The elevator itself moves in ZexM, the same for everyone.
+-- both: /floor, once it is on in config.commands.lua. The elevator itself moves in ZexM, the same for everyone.
 --
 -- The functions of ZexM, all in this place.
 local Engine = {
-  ready = type(SixM) == 'table' and SixM.GetElevator ~= nil and SixM.GetElevatorInside ~= nil and SixM.RequestElevator ~= nil and SixM.TakeElevators ~= nil,
-  near = function(at, radius) return SixM.GetElevator(at, radius) end,
-  inside = function() return SixM.GetElevatorInside(PlayerPedId()) end,
-  go = function(e, floor) SixM.RequestElevator(e.id, floor) end,
-  take = function(on) SixM.TakeElevators(on) end,   -- the game no longer offers them. Given back by itself when this stops
+  ready = type(ZexM) == 'table' and ZexM.GetElevator ~= nil and ZexM.GetElevatorInside ~= nil and ZexM.RequestElevator ~= nil and ZexM.TakeElevators ~= nil,
+  near = function(at, radius) return ZexM.GetElevator(at, radius) end,
+  inside = function() return ZexM.GetElevatorInside(PlayerPedId()) end,
+  go = function(e, floor) ZexM.RequestElevator(e.id, floor) end,
+  take = function(on) ZexM.TakeElevators(on) end,   -- the game no longer offers them. Given back by itself when this stops
 }
 local REACH = 3.5            -- metres: from the player to the cabin at this floor, not to its button. ZexM refuses beyond 4
 local E, UP, DOWN = 38, 172, 173

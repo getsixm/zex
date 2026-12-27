@@ -287,6 +287,7 @@ return {
     hint_character = 'його номер, його показує /id',
     hint_bringall = 'back: кожен туди, де був; stop; нічого: усі сюди',
     hint_stopweapon = 'on або off; нічого: навпаки',
+    hint_dv = 'метри: увесь транспорт навколо вас; порожньо: найближчий',
     hint_dvall = 'метри (50, якщо порожньо), all або empty: без людей усередині',
 
     -- The names above the heads

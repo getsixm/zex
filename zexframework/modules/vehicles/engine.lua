@@ -3,7 +3,7 @@
 --
 -- ZexM keeps these settings with the vehicle of the world: out of a garage, it is new. So every vehicle is looked at
 -- every two seconds, and only the ones that differ are set. A setting of 1.0 is never set: another script can do it.
---   ZEX.ModelKey('sultan')                          the code of a model, as in SixM.GetNetworkVehicle(id).model
+--   ZEX.ModelKey('sultan')                          the code of a model, as in ZexM.GetNetworkVehicle(id).model
 --   ZEX.SetEngineBlocked(network id, reason, on)    it cannot start while one reason is left: 'fuel', 'alarm'…
 --   ZEX.RepairVehicle(network id)                   the body and the engine
 local C = Config.Vehicles
@@ -47,29 +47,29 @@ local function block(v, reason, on)
   if not b or b.key ~= v.key then b = { key = v.key, reasons = {} }; blocked[v.id] = b end
   b.reasons[reason] = on or nil
   local now = next(b.reasons) ~= nil
-  if SixM.SetVehicleEngineBlocked and (v.engineBlocked == true) ~= now then SixM.SetVehicleEngineBlocked(v.id, now) end
+  if ZexM.SetVehicleEngineBlocked and (v.engineBlocked == true) ~= now then ZexM.SetVehicleEngineBlocked(v.id, now) end
   if not now then blocked[v.id] = nil end
 end
 
 ZEX.Publish('SetEngineBlocked', function(id, reason, on)
-  local v = math.type(id) == 'integer' and SixM.GetNetworkVehicle and SixM.GetNetworkVehicle(id)
-  if not v or type(reason) ~= 'string' or not SixM.SetVehicleEngineBlocked then return false end
+  local v = math.type(id) == 'integer' and ZexM.GetNetworkVehicle and ZexM.GetNetworkVehicle(id)
+  if not v or type(reason) ~= 'string' or not ZexM.SetVehicleEngineBlocked then return false end
   block(v, reason, on == true)
   return true
 end)
 
 ZEX.Publish('RepairVehicle', function(id)
-  if math.type(id) ~= 'integer' or not SixM.RepairVehicle or not SixM.RepairVehicle(id) then return false end
-  if SixM.SetVehicleEngineHealth then SixM.SetVehicleEngineHealth(id, 1.0) end
-  local v = SixM.GetNetworkVehicle(id)
+  if math.type(id) ~= 'integer' or not ZexM.RepairVehicle or not ZexM.RepairVehicle(id) then return false end
+  if ZexM.SetVehicleEngineHealth then ZexM.SetVehicleEngineHealth(id, 1.0) end
+  local v = ZexM.GetNetworkVehicle(id)
   if v then block(v, 'broken', false) end
   return true
 end)
 
 -- The network id of the vehicle this player is in, or nil.
 function ZEX.VehicleOf(src)
-  for _, v in pairs(SixM.GetNetworkVehicles and SixM.GetVehicleOccupants and SixM.GetNetworkVehicles() or {}) do
-    for _, who in pairs(SixM.GetVehicleOccupants(v.id) or {}) do if who == src then return v.id end end
+  for _, v in pairs(ZexM.GetNetworkVehicles and ZexM.GetVehicleOccupants and ZexM.GetNetworkVehicles() or {}) do
+    for _, who in pairs(ZexM.GetVehicleOccupants(v.id) or {}) do if who == src then return v.id end end
   end
 end
 
@@ -82,23 +82,23 @@ end
 -- ZEX stops: the vehicles are as they were. It sets them again if it comes back.
 AddEventHandler('onResourceStop', function(resource)
   if resource ~= GetCurrentResourceName() then return end
-  for id in pairs(blocked) do SixM.SetVehicleEngineBlocked(id, false) end
+  for id in pairs(blocked) do ZexM.SetVehicleEngineBlocked(id, false) end
   for id, key in pairs(changed) do
-    local v = SixM.GetNetworkVehicle(id)
+    local v = ZexM.GetNetworkVehicle(id)
     if v and (v.key or true) == key then
-      if SixM.SetVehicleSpeedMultiplier and wanted(v, 'Speed') ~= 1 then SixM.SetVehicleSpeedMultiplier(id, 1.0) end
-      if SixM.SetVehicleEngineFragility and wanted(v, 'EngineDamage') ~= 1 then SixM.SetVehicleEngineFragility(id, 1.0) end
+      if ZexM.SetVehicleSpeedMultiplier and wanted(v, 'Speed') ~= 1 then ZexM.SetVehicleSpeedMultiplier(id, 1.0) end
+      if ZexM.SetVehicleEngineFragility and wanted(v, 'EngineDamage') ~= 1 then ZexM.SetVehicleEngineFragility(id, 1.0) end
     end
   end
 end)
-if SixM and SixM.GetNetworkVehicles and (SixM.SetVehicleSpeedMultiplier or SixM.SetVehicleEngineFragility or SixM.SetVehicleEngineBlocked) then
+if ZexM and ZexM.GetNetworkVehicles and (ZexM.SetVehicleSpeedMultiplier or ZexM.SetVehicleEngineFragility or ZexM.SetVehicleEngineBlocked) then
   CreateThread(function()
     while true do
       local here = {}
-      for _, v in pairs(SixM.GetNetworkVehicles()) do
+      for _, v in pairs(ZexM.GetNetworkVehicles()) do
         here[v.id] = true
-        set(v, SixM.SetVehicleSpeedMultiplier, v.speedMultiplier, wanted(v, 'Speed'))
-        set(v, SixM.SetVehicleEngineFragility, v.engineFragility, wanted(v, 'EngineDamage'))
+        set(v, ZexM.SetVehicleSpeedMultiplier, v.speedMultiplier, wanted(v, 'Speed'))
+        set(v, ZexM.SetVehicleEngineFragility, v.engineFragility, wanted(v, 'EngineDamage'))
         local broken = v.engineHealth ~= nil and v.engineHealth <= BROKEN and wanted(v, 'EngineDamage') > 0
         if broken or blocked[v.id] then block(v, 'broken', broken) end
       end

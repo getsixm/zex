@@ -287,6 +287,7 @@ return {
     hint_character = 'nomornya, ditampilkan oleh /id',
     hint_bringall = 'back: masing-masing ke tempat semula; stop; kosong: semua orang ke sini',
     hint_stopweapon = 'on atau off; kosong: kebalikan dari sekarang',
+    hint_dv = 'meter: semua di sekitarmu; kosong: yang terdekat',
     hint_dvall = 'meter (50 jika kosong), all, atau empty: tanpa orang di dalamnya',
 
     -- The names above the heads

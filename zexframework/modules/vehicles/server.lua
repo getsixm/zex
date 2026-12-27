@@ -60,7 +60,7 @@ local link
 function link(plate, network)
   plate = plateOf(plate)
   if not plate then return false, 'plate' end
-  local v = math.type(network) == 'integer' and SixM and SixM.GetNetworkVehicle and SixM.GetNetworkVehicle(network)
+  local v = math.type(network) == 'integer' and ZexM and ZexM.GetNetworkVehicle and ZexM.GetNetworkVehicle(network)
   if not v or not v.key then return false, 'world' end
   local row, why = read(plate)
   if not row then return false, why end
@@ -72,7 +72,7 @@ function link(plate, network)
     if n == 0 then return link(plate, network) end   -- another request was first: its key counts
     return true
   end
-  if not SixM.SetVehicleKey or not SixM.SetVehicleKey(network, kept) then return false, 'out' end
+  if not ZexM.SetVehicleKey or not ZexM.SetVehicleKey(network, kept) then return false, 'out' end
   return true
 end
 ZEX.Publish('LinkVehicle', link)

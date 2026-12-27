@@ -31,11 +31,11 @@ local function behind(src, v)
 end
 -- nil if this player can reach this part now, else why.
 local function unreachable(src, id, part)
-  local v = SixM.GetNetworkVehicle(id)
+  local v = ZexM.GetNetworkVehicle(id)
   if not v or not v.key then return 'vehicle' end
   if not ZEX.SameInstanceAsVehicle(src, id) then return 'far' end
   if part == 'glovebox' then
-    local seats = SixM.GetVehicleOccupants(id) or {}
+    local seats = ZexM.GetVehicleOccupants(id) or {}
     return not (seats[0] == src or seats[1] == src) and 'far' or nil
   end
   if not behind(src, v) then return 'far' end
@@ -48,21 +48,21 @@ M.openVehicle = I.Here(function(s, id, part, spawn)
   local setting = PARTS[part] and Config[PARTS[part]]
   if not setting or math.type(id) ~= 'integer' then return false, 'vehicle' end
   if setting.slots == 0 then return false, 'disabled' end
-  if not (SixM and SixM.GetNetworkVehicle and SixM.GetVehicleOccupants) then return false, 'unavailable' end
+  if not (ZexM and ZexM.GetNetworkVehicle and ZexM.GetVehicleOccupants) then return false, 'unavailable' end
   local no = unreachable(s.src, id, part)
   if no then return false, no end
-  local name = part .. ':' .. SixM.GetNetworkVehicle(id).key
+  local name = part .. ':' .. ZexM.GetNetworkVehicle(id).key
   local car = ZEX.VehicleName(spawn)
   ZEX.RegisterStash(name, { label = ZEX.Text(part) .. (car and ' · ' .. car or ''), slots = setting.slots, weight = setting.weight })
   local ok, why = M.openStash(s, name)
   if not ok then return false, why end
   local o = I.Open[s.src]
   o.still = function() return not unreachable(s.src, id, part) end
-  if part == 'trunk' and SixM.SetVehicleDoor then
-    SixM.SetVehicleDoor(id, TRUNK_DOOR, true)
+  if part == 'trunk' and ZexM.SetVehicleDoor then
+    ZexM.SetVehicleDoor(id, TRUNK_DOOR, true)
     o.closed = function()
       for _, other in pairs(I.Open) do if other.inv == o.inv then return end end   -- someone is still looking
-      if SixM.GetNetworkVehicle(id) then SixM.SetVehicleDoor(id, TRUNK_DOOR, false) end
+      if ZexM.GetNetworkVehicle(id) then ZexM.SetVehicleDoor(id, TRUNK_DOOR, false) end
     end
   end
   I.Watch(s, o)
@@ -82,7 +82,7 @@ local function cleanVehicles()
   if not owned then return false end
   local kept, used, done, l = {}, {}, {}, {}
   for _, v in ipairs(owned) do kept[v.vehicle_key] = true end
-  for _, v in pairs(SixM and SixM.GetNetworkVehicles and SixM.GetNetworkVehicles() or {}) do if v.key then kept[v.key] = true end end
+  for _, v in pairs(ZexM and ZexM.GetNetworkVehicles and ZexM.GetNetworkVehicles() or {}) do if v.key then kept[v.key] = true end end
   for _, d in ipairs(dates) do used[d.owner] = d.used_at; rows[#rows + 1] = { owner = d.owner } end
   local limit = Config.VehicleDays > 0 and now - Config.VehicleDays * 86400 or 0
   for _, r in ipairs(rows) do

@@ -287,6 +287,7 @@ return {
     hint_character = 'dens nummer, vist af /id',
     hint_bringall = 'back: hver til sit tidligere sted; stop; intet: alle hertil',
     hint_stopweapon = 'on eller off; intet: det modsatte af nu',
+    hint_dv = 'meter: alle omkring dig; intet: det nærmeste',
     hint_dvall = 'meter (50 hvis tomt), all, eller empty: uden nogen i',
 
     -- The names above the heads

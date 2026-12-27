@@ -287,6 +287,7 @@ return {
     hint_character = 'numarası, /id gösterir',
     hint_bringall = 'back: herkes eski yerine; stop; boş: herkes buraya',
     hint_stopweapon = 'on ya da off; boş: şimdikinin tersi',
+    hint_dv = 'metre: çevrendeki hepsi; boş: en yakını',
     hint_dvall = 'metre (boşsa 50), all ya da empty: içinde kimse olmayanlar',
 
     -- The names above the heads

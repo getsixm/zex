@@ -5,7 +5,7 @@ lua54 'yes'
 
 name 'zexframework'
 description 'The ZexM framework: players, money, ranks, bans, jobs, items, commands, notifications, spawn, death, hunger and thirst'
-version '0.9.0'
+version '0.10.0'
 
 dependency 'zex_sql'
 
@@ -64,6 +64,7 @@ server_scripts {
   'modules/doors/server.lua',
   'modules/panel/server.lua',
   'modules/api/server.lua',
+  'modules/avatars/server.lua',
   'server/start.lua',
   'server/versions.lua',
 }
@@ -84,12 +85,14 @@ client_scripts {
   'modules/status/client.lua',
   'modules/licenses/client.lua',
   'modules/cuffs/client.lua',
+  'modules/vehicles/cleaning_client.lua',
   'modules/commands/client.lua',
   'modules/commands/weapons_client.lua',
   'modules/nametags/client.lua',
   'modules/waypoint/client.lua',
   'modules/elevators/client.lua',
   'modules/doors/client.lua',
+  'modules/avatars/client.lua',
 }
 
 files { 'import.lua', 'style/pose.css', 'style/matiere.css', 'style/fonts/*' }

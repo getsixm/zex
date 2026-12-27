@@ -14,7 +14,7 @@ end
 -- The two halves of a double door move together.
 local function move(s, open)
   local l = { { s.door.number, s.door.coords.x, s.door.coords.y, s.door.coords.z } }
-  local other = s.door.pair and SixM.GetDoor(s.door.pair)
+  local other = s.door.pair and ZexM.GetDoor(s.door.pair)
   if other then l[2] = { other.number, other.coords.x, other.coords.y, other.coords.z } end
   TriggerServerEvent('zex:door', l, open, s.garage, s.at.x, s.at.y, s.at.z)
 end
@@ -29,13 +29,13 @@ local function add(d)
   spots[d.number] = s
 end
 
-if SixM and SixM.GetDoors and SixM.GetDoor then
+if ZexM and ZexM.GetDoors and ZexM.GetDoor then
   CreateThread(function()
     while true do
       local garages, doors, seen = on('6m_garages_alt'), on('6m_portes_alt'), {}
-      local maps = SixM.HasMapDoors and SixM.HasMapDoors()
+      local maps = ZexM.HasMapDoors and ZexM.HasMapDoors()
       if (garages or doors or maps) and ZEX.HasTarget() and not IsPedInAnyVehicle(PlayerPedId(), false) then
-        for _, d in ipairs(SixM.GetDoors(NEAR) or {}) do
+        for _, d in ipairs(ZexM.GetDoors(NEAR) or {}) do
           -- One dot for a double door: the half with the smallest number.
           local wanted = d.garage and garages or not d.garage and (doors or d.map) and not (d.pair and d.pair < d.number)
           if wanted then

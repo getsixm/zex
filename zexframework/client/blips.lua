@@ -11,6 +11,8 @@
 --   icon      the name of the icon ('blip_store_gun') or its ZexM number (161)
 --   color     the number of the colour, from 1 to 82
 --   modifier  a setting of the game, by its name
+--   shortRange  true: a far blip does not stay on the edge of the minimap, it comes back when it is near enough to be drawn there.
+--               A number: the same, at this distance in metres. The large map always shows it. For a shop or a garage, not for a destination.
 -- A blip goes away when the resource that created it stops.
 
 -- In the order of the screen, from top to bottom: the number is the one ZexM uses.
@@ -75,6 +77,14 @@ ZEX.Publish('CreateBlip', function(d)
       SetBlipColour(blip, n)
     else
       print(('^3%s: CreateBlip: the colour "%s" does not exist. Write a number from 1 to %d, from the catalogue^7'):format(who, tostring(d.color), COLOURS))
+    end
+  end
+  if d.shortRange then
+    local m = d.shortRange ~= true and tonumber(d.shortRange) or nil
+    if d.shortRange == true or m and m > 0 then
+      SetBlipAsShortRange(blip, true, m)
+    else
+      print(('^3%s: CreateBlip: shortRange = %s is wrong. Write true, or a distance in metres^7'):format(who, tostring(d.shortRange)))
     end
   end
   if d.name then

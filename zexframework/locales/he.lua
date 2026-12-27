@@ -287,6 +287,7 @@ return {
     hint_character = 'המספר שלה, מוצג עם /id',
     hint_bringall = 'back: כל אחד למקום שבו היה; stop; ריק: כולם לכאן',
     hint_stopweapon = 'on או off; ריק: ההפך מהמצב עכשיו',
+    hint_dv = 'מטרים: כל הרכבים סביבך; ריק: הקרוב ביותר',
     hint_dvall = 'מטרים (50 אם ריק), all, או empty: בלי אף אחד בפנים',
 
     -- The names above the heads

@@ -158,7 +158,7 @@ They all have a good value. To change one, add a line in `config.lua`.
 | `Config.Vehicles.CleanEvery = 0` | minutes between two removals of the empty vehicles, announced 1 minute before, then 10 seconds before. `0`: never. Like `PerPlayer`, it never takes a vehicle linked in `zex_vehicles`, nor one made by a script of the server |
 | `Config.Vehicles.Keep = {}` | vehicles that `PerPlayer` and `CleanEvery` never remove nor count, by the name of `/car`, with their ready looks: `{ 'seashark', 'sedna', 'azure' }` for the jet skis. `/dv`, `/dvall` and `Banned` take them as any other |
 | `Config.Vehicles.KeepMax = 60` | above this number of vehicles of `Keep` on the server, the oldest empty ones go, never with somebody less than 40 m away. `0`: no limit |
-| `Config.BringPerSecond = 2` | how many players `/bringall` moves each second |
+| `Config.BringPerSecond = 2` | how many players `/bringall` moves each second (off on a new server) |
 | `Config.VehicleDays = 30` | at the start of the server, the trunk and the glovebox of a vehicle ZEX does not know are erased if nobody opened them for this number of days; `0`: never. The vehicles of `zex_vehicles` always keep theirs (see "Owned vehicles") |
 | `Config.GroundMinutes = 15` | how long a dropped item stays; `0`: until the server restarts |
 | `Config.GroundMax = 1000` | the most items on the ground at the same time; `0`: no limit |
@@ -432,12 +432,12 @@ Then `ZEX.Text('hello', name)`. Your script follows `Config.Language`, in Englis
 `zex_version '0.9'` in `fxmanifest.lua` is the oldest version of zexframework your resource works with. A few seconds after the start, the console of the server says:
 
 ```
-zexframework 0.9.0: language en, 3 compatible resource(s): zex_character, zex_inventory, my_shop
+zexframework 0.10.0: language en, 3 compatible resource(s): zex_character, zex_inventory, my_shop
 ```
 
 | The console says | What to do |
 |---|---|
-| `my_shop needs zexframework 0.10, you have 0.9.0` | update zexframework |
+| `my_shop needs zexframework 0.11, you have 0.10.0` | update zexframework |
 | `my_shop: no zex_version` | add the line to its `fxmanifest.lua` |
 
 A resource started later is checked too. ZEX never stops a resource: it only says it. A resource that is not installed is never asked for.
@@ -497,7 +497,7 @@ In a **client** script:
 
 ```lua
 for _, at in ipairs({ vector3(-2152.2, -5613.6, 4.8), vector3(-2080.0, -5540.0, 4.8) }) do
-  ZEX.CreateBlip({ name = 'Supermarket', coords = at, icon = 'blip_store_convenience', color = 3, category = 'exploration' })
+  ZEX.CreateBlip({ name = 'Supermarket', coords = at, icon = 'blip_store_convenience', color = 3, category = 'exploration', shortRange = true })
 end
 ```
 
@@ -507,7 +507,11 @@ end
 | 2 | Story (shows all) | 5 | Exploration | 8 | Style |
 | 3 | Heists | 6 | Vehicles | 9 | Food and drinks |
 
-`category` takes the number or the name, `icon` the name of the icon or its number, `color` a number from 1 to 82. These are the numbers of ZexM, not those of other platforms. Also optional: `style` and `modifier`, by name. The blips go away when your resource stops; `ZEX.RemoveBlip(blip)` removes one before.
+`category` takes the number or the name, `icon` the name of the icon or its number, `color` a number from 1 to 82. These are the numbers of ZexM, not those of other platforms. Also optional: `style` and `modifier`, by name.
+
+`shortRange = true` is for the places that never move, like shops: far away, the blip leaves the edge of the minimap, and comes back when the place is near. `shortRange = 500` does the same at 500 metres. The large map always shows it. Leave it out for a destination or a mission, the player must see where to go.
+
+The blips go away when your resource stops; `ZEX.RemoveBlip(blip)` removes one before.
 
 ## Company accounts
 
@@ -653,7 +657,7 @@ A refusal is `false` and why: `instance` (it does not exist, or not any more), `
 
 Events (server): `zex:instanceChanged` (id, number, old), `zex:instanceRemoved` (number).
 
-Command (admins): `/instance [player] [number]`. Alone: yours. `/instance 12`: the one of player 12. `/instance 12 5`: puts them in instance 5. `/instance 12 0`: back to the common world. The numbers under 10000 are for you: ZEX never gives them to a script.
+Command (admins, **off on a new server**: `enabled = true` on its line in `config.commands.lua`): `/instance [player] [number]`. Alone: yours. `/instance 12`: the one of player 12. `/instance 12 5`: puts them in instance 5. `/instance 12 0`: back to the common world. The numbers under 10000 are for you: ZEX never gives them to a script.
 
 ## Bills
 
@@ -771,6 +775,7 @@ Each function `ZEX.Name(…)` of this page is also an export with the same name,
 | `GetItemSettings()` | `{ distance, trunk, glovebox }`, for a resource that shows the items |
 | `GetStash(name)` | a stash, with the same item functions as a player (in a thread) |
 | `Ban(id or license, duration, reason, by)`, `Unban(number, by)`, `IsBanned(id or license)` | see "Bans" |
+| `GetAvatar(id)` | the photo of their ZexM account and its animated version, two addresses, or `nil` (in a thread), see "The photo of the account" |
 | `GetPlayerCoords(id)` | position and heading read by the server, or `nil` |
 | `GetStartPoint([id])` | the arrival point, `Config.Start`: `{ x, y, z, h }`. With `Config.Starts`: the closest one to this player, or the first one without a player |
 | `IsUnseen(id)` | `true` while `/watch` or `/noclip` hides them: do not pick them as the closest player |
@@ -911,6 +916,7 @@ A function that changes something returns `true`, or `false` and why: `money`, `
 | `IsPlayerLoaded()`, `IsDead()` | |
 | `HasTexts()` | `false` until the server has given the words: wait for it before `GetTexts`, `PickText` or `ZEX.Text` |
 | `HasArrived()` | true when they have arrived, after the arrival camera or when creating their character |
+| `GetAvatar(number)` | the photo of a player who is here, by their server number (in a thread), see "The photo of the account" |
 | `AwaitServerCallback(name, …)` | the answer of the server (in a thread) |
 | `RegisterClientCallback(name, function(…) return … end)` | answers `AwaitClientCallback` of the server |
 | `Notify(text, kind, seconds, title)` | the same, without the number |
@@ -1062,6 +1068,28 @@ Without an answer they return `nil` and why: `'menu'` (none is plugged), `'busy'
 
 Without a menu, nothing breaks. In `zex_actions`, the cash machine shows ready-made sums, and a bill is written in the text entry of ZexM.
 
+### The photo of the account
+
+The photo a player chose on their ZexM account, for your phone, your scoreboard or your menu. In a thread:
+
+```lua
+-- client.lua, with ui_page 'ui.html' in the fxmanifest.lua
+RegisterCommand('myphoto', function()
+  local photo, animated = ZEX.GetAvatar(GetPlayerServerId(PlayerId()))
+  SendNUIMessage({ photo = animated or photo or false })
+end)
+```
+
+```html
+<!-- ui.html -->
+<img id="photo" hidden>
+<script>addEventListener('message', e => { photo.hidden = !e.data.photo; if (e.data.photo) photo.src = e.data.photo })</script>
+```
+
+- The same function is on the server: `ZEX.GetAvatar(source)`. With a function after the number, it does not wait: `ZEX.GetAvatar(source, function(photo, animated) end)`.
+- `photo` is the address of a still image, `animated` the moving one, or `nil`. Both are `nil` without a photo, with a hidden profile, or when the service does not answer: always have an image of your own to show.
+- Only for a player who is here. ZEX keeps the answer 10 minutes and asks for one account every 2.5 seconds: on a full server, the first answers can take several minutes. For a list, show it at once and add each photo when it comes, with the function.
+
 ### Names above the heads
 
 Off in ZEX. Write `nametags = true` in `Config.Modules`: each player sees the names of the others from close, never through a wall.
@@ -1105,12 +1133,12 @@ Config.Elevators = {
 }
 ```
 
-`/elevator` writes this line for the one in front of you. Without a line, every floor is open, with its number. A line is for the closest elevator up to 6 metres from `at`: with two side by side, write both. A floor with a mistake in its line stays closed, and the console says it. `access` is written as in `config.commands.lua`. `false`: nobody goes there. The server refuses, not the game of the player; stairs and doors stay as they are. Someone who stands at a closed floor can still call the elevator to leave.
+`/elevator` writes this line for the one in front of you: it is **off on a new server**, write `enabled = true` on its line in `config.commands.lua`, then restart. Without a line, every floor is open, with its number. A line is for the closest elevator up to 6 metres from `at`: with two side by side, write both. A floor with a mistake in its line stays closed, and the console says it. `access` is written as in `config.commands.lua`. `false`: nobody goes there. The server refuses, not the game of the player; stairs and doors stay as they are. Someone who stands at a closed floor can still call the elevator to leave.
 
 | Without | |
 |---|---|
 | `zex_target` | the card of `zex_interact`: E, and the up and down arrows |
-| `zex_interact` too | `/floor 3`, and `/floor` alone to call it |
+| `zex_interact` too | `/floor 3`, and `/floor` alone to call it, once `/floor` is on in `config.commands.lua` |
 
 Another rule in your script, on the server:
 

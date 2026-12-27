@@ -287,6 +287,7 @@ return {
     hint_character = 'její číslo, ukazuje ho /id',
     hint_bringall = 'back: každý tam, kde byl; stop; nic: všichni sem',
     hint_stopweapon = 'on nebo off; nic: přepnout na opak',
+    hint_dv = 'metry: všechna kolem tebe; nic: to nejbližší',
     hint_dvall = 'metry (50, když nic nenapíšeš), all, nebo empty: bez nikoho uvnitř',
 
     -- The names above the heads

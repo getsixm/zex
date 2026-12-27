@@ -3,10 +3,10 @@
 -- The functions of ZexM, all in this place. names = false: a player without a text has no name, so the
 -- name of an account is never shown while characters or numbers are.
 local Engine = {
-  ready = type(SixM) == 'table' and SixM.SetNameTags ~= nil and SixM.SetNameTag ~= nil,
-  on = function(s) SixM.SetNameTags({ distance = s.distance, max = s.max, names = s.show == 'name' }) end,
-  off = function() SixM.SetNameTags(false) end,
-  one = function(id, text, style) SixM.SetNameTag(id, text, style) end,   -- nil: no text any more
+  ready = type(ZexM) == 'table' and ZexM.SetNameTags ~= nil and ZexM.SetNameTag ~= nil,
+  on = function(s) ZexM.SetNameTags({ distance = s.distance, max = s.max, names = s.show == 'name' }) end,
+  off = function() ZexM.SetNameTags(false) end,
+  one = function(id, text, style) ZexM.SetNameTag(id, text, style) end,   -- nil: no text any more
 }
 local KEY = 'nametags'   -- what this player chose, kept between two sessions
 
@@ -32,14 +32,14 @@ end
 -- Only a name whose player starts or stops talking is drawn again.
 local listening = false
 local function listen()
-  if listening or not colour or not SixM.IsPlayerTalking then return end
+  if listening or not colour or not ZexM.IsPlayerTalking then return end
   listening = true
   CreateThread(function()
     while true do
       Wait(150)
       if shown then
         for id in pairs(labels) do
-          local now = SixM.IsPlayerTalking(id) == true or nil
+          local now = ZexM.IsPlayerTalking(id) == true or nil
           if now ~= talking[id] then talking[id] = now one(id) end
         end
       end

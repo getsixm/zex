@@ -248,7 +248,7 @@ AddEventHandler('playerDropped', function() offers[source] = nil end)
 for number, house in ipairs(Config.Houses) do
   ZEX.AddPoint({ coords = house.door, text = house.label, icon = 'door',
     action = function() TriggerServerEvent('my_agency:safe', number) end })
-  ZEX.CreateBlip({ name = house.label, coords = house.door, icon = 'blip_store_convenience', category = 'exploration' })
+  ZEX.CreateBlip({ name = house.label, coords = house.door, icon = 'blip_store_convenience', category = 'exploration', shortRange = true })
 end
 ```
 

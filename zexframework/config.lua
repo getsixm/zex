@@ -102,7 +102,7 @@ Config.NameTags = {
 }
 
 -- The elevators: set 6m_ascenseurs 1 in config.cfg. Without a line here, every floor is open.
--- /elevator writes the line of the one in front of you.
+-- /elevator (off, see config.commands.lua) writes the line of the one in front of you.
 Config.Elevators = {
   -- { at = vector3(1.0, 2.0, 3.0), floors = {
   --   [1] = 'Garage', [2] = { name = 'Police', access = { job = 'police', grade = 1 } }, [3] = false,

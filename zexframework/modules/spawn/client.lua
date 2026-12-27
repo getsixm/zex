@@ -1,7 +1,7 @@
 -- Arriving: the player is placed, the camera comes down to them, then "zex:onArrive" { first }.
 -- first: true the first time they join. A resource that creates the character starts there.
 local function holdLoading(yes)
-  if SixM.HoldLoadingScreenForCamera then SixM.HoldLoadingScreenForCamera(yes) end
+  if ZexM.HoldLoadingScreenForCamera then ZexM.HoldLoadingScreenForCamera(yes) end
 end
 
 -- The map seen from the sky, then one jump down per step, then the player's own view with a flash.
@@ -16,7 +16,7 @@ local function comeDown(c)
   RenderScriptCams(true, false, 0, true, true)
   local ok, err = pcall(function()
     -- The first view counts when the loading screen is gone. On a slow disk that takes many minutes: no limit here.
-    while SixM.IsLoadingScreenShown and SixM.IsLoadingScreenShown() do Wait(50) end
+    while ZexM.IsLoadingScreenShown and ZexM.IsLoadingScreenShown() do Wait(50) end
     local view = math.max(0, math.floor((c.seconds * 1000 - (#steps - 1) * (JUMP + SETTLE)) / #steps))
     Wait(view)
     for i = 2, #steps do
@@ -31,7 +31,7 @@ local function comeDown(c)
       SetCamCoord(cam, p.x, p.y, p.z + to)
       Wait(view)
     end
-    if SixM.Flash then SixM.Flash(FLASH) end
+    if ZexM.Flash then ZexM.Flash(FLASH) end
   end)
   -- Whatever happens, the player gets their view and their moves back.
   RenderScriptCams(false, false, 0, true, true)
@@ -47,7 +47,7 @@ end
 -- of p.safe: any ground under the sea level is the bottom of the sea for it, and they would leave the metro.
 local function place(p)
   local to = p.safe or p
-  if ZEX.InWorld() or not SixMSetArrivalPoint then
+  if ZEX.InWorld() or not ZexMSetArrivalPoint then
     local ped = PlayerPedId()
     local from = GetEntityCoords(ped)
     SetEntityCoords(ped, to.x, to.y, to.z, false, false, false, false)
@@ -56,8 +56,8 @@ local function place(p)
     if p.check and ZEX.GroundBelow(to) == false then TriggerServerEvent('zex:noGround') end
   else
     local s = p.start or p
-    if p.safe and SixM.SetArrivalPointInAir and SixM.SetArrivalPointInAir(p.x, p.y, p.z, p.h or 0.0, s.x, s.y, s.z, s.h or 0.0) then return end
-    SixMSetArrivalPoint(to.x, to.y, to.z, to.h or 0.0, s.x, s.y, s.z, s.h or 0.0)
+    if p.safe and ZexM.SetArrivalPointInAir and ZexM.SetArrivalPointInAir(p.x, p.y, p.z, p.h or 0.0, s.x, s.y, s.z, s.h or 0.0) then return end
+    ZexMSetArrivalPoint(to.x, to.y, to.z, to.h or 0.0, s.x, s.y, s.z, s.h or 0.0)
   end
 end
 
@@ -66,7 +66,7 @@ end
 local NO_GROUND, WATCH = 30000, 10000
 local current, landed, entered   -- entered: where they were when they entered the world
 local function watch(p)
-  local alone = SixM.SetArrivalPointInAir ~= nil
+  local alone = ZexM.SetArrivalPointInAir ~= nil
   local since, falling, z = nil, 0, nil
   while current == p and not (landed and GetGameTimer() - landed > WATCH) do
     Wait(250)
@@ -96,7 +96,7 @@ end)
 
 RegisterNetEvent('zex:arrival', function(p)
   current, landed, entered = p, nil, nil
-  if not ZEX.InWorld() and SixMSetArrivalPoint then
+  if not ZEX.InWorld() and ZexMSetArrivalPoint then
     if p.camera or p.create then holdLoading(true) end
     place(p)
     CreateThread(function() watch(p) end)

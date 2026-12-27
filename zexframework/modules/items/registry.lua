@@ -19,7 +19,7 @@ local function whole(n, max) return ZEX.Whole(n, 0, max) end
 
 -- The item behind its name in the game, whole, short, or its key ('weaponspec_pistol_polymer_default', 'pistol_polymer', '0x5875B5DC').
 local function byGameName(w)
-  local spec = SixM and SixM.FindName and SixM.FindName('weapon', w)   -- the table of the engine; none on an older ZexM
+  local spec = ZexM and ZexM.FindName and ZexM.FindName('weapon', w)   -- the table of the engine; none on an older ZexM
   local short = w:gsub('^weaponspec_', '')
   for name, d in pairs(requests) do
     local g = I.list[name] and d.gameName
@@ -39,8 +39,8 @@ function I.Find(word)
   local name = I.Name(word)
   if I.list[name] then return name end
   local w, known = word:lower(), {}
-  if w:find('^weaponkit_') and SixM and SixM.FindName then
-    local _, near = SixM.FindName('weapon', w)   -- a look for a weapon: the weapon itself
+  if w:find('^weaponkit_') and ZexM and ZexM.FindName then
+    local _, near = ZexM.FindName('weapon', w)   -- a look for a weapon: the weapon itself
     return nil, near or {}
   end
   for item in pairs(I.list) do

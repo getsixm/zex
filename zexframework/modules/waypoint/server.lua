@@ -9,13 +9,13 @@ local sat = {}      -- player → { id, own, put }: they just sat down and their
 
 -- The network id of a vehicle may serve again, its key never does.
 local function keyOf(id)
-  local v = SixM.GetNetworkVehicle and SixM.GetNetworkVehicle(id)
+  local v = ZexM.GetNetworkVehicle and ZexM.GetNetworkVehicle(id)
   return v and v.key or nil
 end
 -- Is src aboard, and the others aboard.
 local function aboard(id, src)
   local others, here = {}, false
-  for _, who in pairs(SixM.GetVehicleOccupants and SixM.GetVehicleOccupants(id) or {}) do
+  for _, who in pairs(ZexM.GetVehicleOccupants and ZexM.GetVehicleOccupants(id) or {}) do
     if not ZEX.IsDead(who) then   -- the dead keep their seat, and share nothing
       if who == src then here = true else others[#others + 1] = who end
     end
@@ -103,7 +103,7 @@ CreateThread(function()
   while true do
     Wait(1000)
     for key in pairs(points) do
-      if (SixM.GetVehicleFromKey(key) or 0) == 0 then points[key] = nil end   -- the vehicle is gone
+      if (ZexM.GetVehicleFromKey(key) or 0) == 0 then points[key] = nil end   -- the vehicle is gone
     end
   end
 end)

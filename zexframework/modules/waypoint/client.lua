@@ -28,7 +28,7 @@ end
 local function vehicle()
   if ZEX.IsDead() then return 0 end   -- dead in their seat: nothing is shared with them any more
   local v = GetVehiclePedIsIn(PlayerPedId(), false)
-  return v ~= 0 and SixM.GetVehicleNetworkId and SixM.GetVehicleNetworkId(v) or 0
+  return v ~= 0 and ZexM.GetVehicleNetworkId and ZexM.GetVehicleNetworkId(v) or 0
 end
 local function show(p)
   asked, quiet = p, GetGameTimer() + SET

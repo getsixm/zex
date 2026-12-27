@@ -287,6 +287,7 @@ return {
     hint_character = 'sen numero, näkyy komennolla /id',
     hint_bringall = 'back: jokainen sinne, missä oli; stop; tyhjä: kaikki tänne',
     hint_stopweapon = 'on tai off; tyhjä: päinvastoin kuin nyt',
+    hint_dv = 'metreinä: kaikki ympärilläsi; tyhjä: lähin',
     hint_dvall = 'metreinä (50, jos tyhjä), all tai empty: ne, joissa ei ole ketään',
 
     -- The names above the heads

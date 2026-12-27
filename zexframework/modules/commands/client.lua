@@ -213,7 +213,7 @@ end
 local function closeNames(name, first)
   name = name:lower()
   local found = {}
-  for _, v in ipairs(SixM and SixM.Vehicles and SixM.Vehicles() or {}) do
+  for _, v in ipairs(ZexM and ZexM.Vehicles and ZexM.Vehicles() or {}) do
     -- The beginning of a name is enough: "vola" finds "volatus".
     local d = #name >= 3 and v:find(name, 1, true) == 1 and 0 or ZEX.LettersApart(name, v)
     if d <= math.max(1, #name // 3) and IsModelInCdimage(GetHashKey(v)) ~= false then found[#found + 1] = { name = v, d = d } end
@@ -283,27 +283,48 @@ function actions.car(name, first)
   SetPedIntoVehicle(ped, v, -1)
 end
 
+-- From here to its body, not to its middle: a bus or a plane is long.
+local function distance(v, here)
+  local p = GetEntityCoords(v)
+  local far = #(p - here)
+  local low, high = GetModelDimensions(GetEntityModel(v))
+  if not low or not high or far > 60.0 then return far end
+  local h, dx, dy = math.rad(GetEntityHeading(v)), here.x - p.x, here.y - p.y
+  local x, y, z = dx * math.cos(h) + dy * math.sin(h), dy * math.cos(h) - dx * math.sin(h), here.z - p.z
+  local function beyond(n, a, b) return math.max(a - n, 0.0, n - b) end
+  return #(vector3(beyond(x, low.x, high.x), beyond(y, low.y, high.y), beyond(z, low.z, high.z)))
+end
 function actions.dv()
   local ped = PlayerPedId()
   local here, chosen = GetEntityCoords(ped), myVehicle()
   if chosen then
-    SetEntityCoords(ped, here.x + 2.5, here.y, here.z + 0.5, false, false, false, false)
-    Wait(100)
+    -- the one they are in; ZEX.RemoveNow puts them beside it
   else
     local closest = 6.0
     for _, v in ipairs(GetGamePool('CVehicle') or {}) do
-      local d = #(GetEntityCoords(v) - here)
-      if d < closest then chosen, closest = v, d end
+      local d = distance(v, here)
+      if d < closest and not ZEX.IsLeaving(v) then chosen, closest = v, d end
     end
   end
   if not chosen then return ZEX.Notify(T('no_vehicle'), 'error') end
-  local id = SixM.GetVehicleNetworkId and SixM.GetVehicleNetworkId(chosen) or 0
-  if id == 0 then DeleteVehicle(chosen) else TriggerServerEvent('zex:dv', id) end   -- 0: only in this game
+  local id = ZexM.GetVehicleNetworkId and ZexM.GetVehicleNetworkId(chosen) or 0
+  ZEX.RemoveNow(chosen, function(v) if id == 0 then DeleteVehicle(v) else TriggerServerEvent('zex:dv', id) end end, id ~= 0)   -- 0: only in this game
 end
+function actions.out() ZEX.LeaveVehicleNow() end
 
 function actions.dvHere(id)
-  local v = SixM.GetVehicleFromNetworkId(id)
-  if v and v ~= 0 then DeleteVehicle(v) end
+  local v = ZexM.GetVehicleFromNetworkId(id)
+  if v and v ~= 0 then ZEX.VehicleAnswer(v, true) DeleteVehicle(v) end
+end
+
+-- The server has refused: it does not know this vehicle, or it is too far from them.
+function actions.dvKept(id)
+  local v = ZexM.GetVehicleFromNetworkId(id)
+  if v and v ~= 0 then ZEX.VehicleAnswer(v, false) end
+end
+function actions.dvDone(id)
+  local v = ZexM.GetVehicleFromNetworkId(id)
+  if v and v ~= 0 then ZEX.VehicleAnswer(v, true) end
 end
 
 function actions.fix()

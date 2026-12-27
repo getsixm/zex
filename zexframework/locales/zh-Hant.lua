@@ -287,6 +287,7 @@ return {
     hint_character = '角色編號，用/id查看',
     hint_bringall = 'back：各自回到原處；stop；不填：所有人到這裡',
     hint_stopweapon = 'on或off；不填：切換為相反狀態',
+    hint_dv = '公尺數：你周圍的所有載具；不填：最近的一輛',
     hint_dvall = '公尺數（不填為50）、all，或empty：裡面沒有人的載具',
 
     -- The names above the heads

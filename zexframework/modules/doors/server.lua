@@ -23,7 +23,7 @@ end
 
 RegisterNetEvent('zex:door', function(doors, open, garage, mx, my, mz)
   local src = source
-  if not on(garage and '6m_garages_alt' or '6m_portes_alt') and not ofMap(doors) or type(doors) ~= 'table' or type(open) ~= 'boolean' or not SixM.SetDoorOpen then return end
+  if not on(garage and '6m_garages_alt' or '6m_portes_alt') and not ofMap(doors) or type(doors) ~= 'table' or type(open) ~= 'boolean' or not ZexM.SetDoorOpen then return end
   local ped = GetPlayerPed(src)
   if ped == 0 or ZEX.IsDead(src) then return end
   local me = GetEntityCoords(ped)
@@ -37,9 +37,9 @@ RegisterNetEvent('zex:door', function(doors, open, garage, mx, my, mz)
     -- The place decides, never the number: it is the only thing the server can check.
     local at = not open and opened[id] or vector3(x, y, z)
     if #(at - me) > REACH then return ZEX.Notify(src, ZEX.Text('door_far'), 'error') end
-    if SixM.IsDoorLocked(id) or SixM.IsDoorLocked(at) then return ZEX.Notify(src, ZEX.Text('door_locked'), 'error') end
+    if ZexM.IsDoorLocked(id) or ZexM.IsDoorLocked(at) then return ZEX.Notify(src, ZEX.Text('door_locked'), 'error') end
     if not open and garage and inTheWay(src, middle and #(middle - at) < REACH and middle or at) then return ZEX.Notify(src, ZEX.Text('door_in_way'), 'error') end
-    local done, why = SixM.SetDoorOpen(at, open, src)
+    local done, why = ZexM.SetDoorOpen(at, open, src)
     if not done then return print(('^3zexframework: the door %s did not move: %s^7'):format(id, tostring(why))) end
     opened[id] = open and at or nil
   end

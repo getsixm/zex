@@ -33,6 +33,13 @@ local function isKept(v) return next(kept) ~= nil and kept[(GetEntityModel(v) or
 -- How many people are inside; f(id) for each.
 local function inside(v, f)
   local n = 0
+  if ZexM.GetVehicleOccupants then   -- the server knows them: no need to look at every player for every seat
+    for _, id in pairs(ZexM.GetVehicleOccupants(v) or {}) do
+      n = n + 1
+      if f then f(tonumber(id)) end
+    end
+    return n
+  end
   for seat = -1, 15 do
     local ped = GetPedInVehicleSeat(v, seat)
     if ped and ped ~= 0 then
@@ -42,11 +49,11 @@ local function inside(v, f)
   end
   return n
 end
--- Their own game puts them beside the vehicle, as with /dv.
+-- Their own game puts them beside the vehicle.
 local function getOut(v, text)
   return inside(v, function(id)
     if text then ZEX.Notify(id, text, 'error') end
-    TriggerClientEvent('zex:do', id, 'dv')
+    TriggerClientEvent('zex:do', id, 'out')
   end)
 end
 local function delete(list, empty)
@@ -72,7 +79,7 @@ local function owned()
 end
 local function belongs(v, keys)
   if not next(keys) then return false end
-  local info = SixM.GetNetworkVehicle and SixM.GetNetworkVehicle(v)
+  local info = ZexM.GetNetworkVehicle and ZexM.GetNetworkVehicle(v)
   return info and info.key and keys[info.key] or false
 end
 
@@ -88,38 +95,106 @@ local function isClose(v, people)
   return false
 end
 
--- /dvall ---------------------------------------------------------------------------------------------
+-- /dvall, and /dv with a number ----------------------------------------------------------------------
+
+-- Every game hides them at once and puts its player beside (cleaning_client.lua), then the server removes them, AT_ONCE by AT_ONCE.
+local NEAR = 400.0   -- metres beyond the radius: further, a game is not told where the command was written
+local turn, busy, told = 0, false, {}   -- told: turn → what the game of the one who asked has counted
+
+local function gone(v)
+  if ZexM.GetNetworkVehicle then return ZexM.GetNetworkVehicle(v) == nil end
+  return not DoesEntityExist(v)
+end
+-- job: whom it was sent to, and what; read again if this stops on an error.
+local function clear(src, what, radius, at, job)
+  local list, out = {}, 0
+  for _, v in ipairs(GetAllVehicles()) do
+    local take = true
+    if radius then
+      local p = GetEntityCoords(v)
+      take = #(vector3(p.x, p.y, p.z) - vector3(at.x, at.y, at.z)) <= radius and ZEX.SameInstanceAsVehicle(src, v)
+    end
+    if take then
+      local n = inside(v)
+      if what ~= 'empty' or n == 0 then list[#list + 1] = v out = out + n end
+    end
+  end
+  turn = turn + 1
+  local mine = turn
+  local people = {}
+  job.turn, job.list, job.people = mine, list, people
+  for _, id in ipairs(GetPlayers()) do
+    id = tonumber(id)
+    if not radius or id == src or ZEX.SameInstance(src, id) then
+      local q = radius and ZEX.GetPlayerCoords(id)
+      local near = not radius or id == src or q and #(vector3(q.x, q.y, q.z) - vector3(at.x, at.y, at.z)) <= radius + NEAR
+      people[#people + 1] = id
+      TriggerClientEvent('zex:clear', id, { turn = mine, ids = list, empty = what == 'empty' or nil, yours = id == src or nil,
+        radius = near and radius or nil, at = near and at and { x = at.x, y = at.y, z = at.z } or nil, far = not near or nil })
+    end
+  end
+  Wait(out > 0 and 700 or 400)          -- everybody out, and a few images without them: only then are they removed
+  local n, keep, failed = 0, {}, {}
+  local function remove(l, again)
+    for i, v in ipairs(l) do
+      if what == 'empty' and inside(v) > 0 then keep[#keep + 1] = v   -- somebody got in meanwhile: it stays
+      elseif gone(v) then n = n + 1
+      else
+        DeleteEntity(v)
+        if gone(v) then n = n + 1 else
+          local l = again and keep or failed
+          l[#l + 1] = v
+        end
+      end
+      if i % AT_ONCE == 0 and i < #l then Wait(250) end
+    end
+  end
+  remove(list)
+  if failed[1] then Wait(500) remove(failed, true) end
+  for _, id in ipairs(people) do TriggerClientEvent('zex:clearDone', id, mine, keep) end
+  return n, mine
+end
+RegisterNetEvent('zex:cleared', function(t, own, still)
+  own, still = math.tointeger(tonumber(own)), math.tointeger(tonumber(still))
+  if told[t] and told[t].by == source and own and still then told[t].own, told[t].still = math.max(0, math.min(own, 5000)), math.max(0, still) end
+end, { debit = 5 })
+
+function ZEX.ClearVehicles(src, what, radius)
+  if radius and src == 0 then return ZEX.Answer(src, T('in_game_only'), 'error') end
+  local at = radius and ZEX.GetPlayerCoords(src)
+  if radius and not at then return ZEX.Answer(src, T('no_position'), 'error') end
+  if busy then return ZEX.Answer(src, T('dvall_going'), 'error') end
+  busy = true
+  CreateThread(function()
+    local r, job = { by = src }, {}
+    told[turn + 1] = r
+    local ok, n, mine = pcall(clear, src, what, radius, at, job)
+    busy = false
+    if not ok then
+      told[turn] = nil
+      print('^1/dvall: ' .. tostring(n) .. '^7')
+      local keep = {}
+      for _, v in ipairs(job.list or {}) do
+        local known, left = pcall(gone, v)
+        if not (known and left) then keep[#keep + 1] = v end
+      end
+      for _, id in ipairs(job.people or {}) do TriggerClientEvent('zex:clearDone', id, job.turn, keep) end   -- seen again everywhere
+      return
+    end
+    local stop = GetGameTimer() + 20000   -- what their own game had, and what it could not remove
+    while src ~= 0 and not r.own and DoesPlayerExist(src) and GetGameTimer() < stop do Wait(50) end
+    told[mine] = nil
+    if (r.still or 0) > 0 then print(('^3/dvall: %d vehicle(s) removed by the server are still in the game of player %s^7'):format(r.still, src)) end
+    if src == 0 or DoesPlayerExist(src) then ZEX.Answer(src, T('dvall_done', math.max(0, n - (r.still or 0)) + (r.own or 0)), 'success') end
+  end)
+end
 
 if ZEX.Module('commands') then
-  local busy = false
   ZEX.Command('dvall', function(src, args)
     local what = (args.zone or '50'):lower()
     local radius = tonumber(what)
     if not radius and what ~= 'all' and what ~= 'empty' or radius and not (radius > 0) then return false end
-    if radius and src == 0 then return ZEX.Answer(src, T('in_game_only'), 'error') end
-    local at = radius and ZEX.GetPlayerCoords(src)
-    if radius and not at then return ZEX.Answer(src, T('no_position'), 'error') end
-    if busy then return ZEX.Answer(src, T('dvall_going'), 'error') end
-    busy = true
-    CreateThread(function()
-      local ok, problem = pcall(function()
-        local list, out = {}, 0
-        for _, v in ipairs(GetAllVehicles()) do
-          local take = what ~= 'empty' or inside(v) == 0
-          if radius then
-            local p = GetEntityCoords(v)
-            take = #(vector3(p.x, p.y, p.z) - vector3(at.x, at.y, at.z)) <= radius and ZEX.SameInstanceAsVehicle(src, v)
-          end
-          if take then list[#list + 1] = v end
-        end
-        if what ~= 'empty' then for _, v in ipairs(list) do out = out + getOut(v) end end
-        if out > 0 then Wait(700) end
-        local n = delete(list, what == 'empty')
-        if src == 0 or DoesPlayerExist(src) then ZEX.Answer(src, T('dvall_done', n), 'success') end
-      end)
-      busy = false
-      if not ok then print('^1/dvall: ' .. tostring(problem) .. '^7') end
-    end)
+    return ZEX.ClearVehicles(src, what, radius)
   end, { { name = 'zone', optional = true, hint = 'dvall' } })
 end
 

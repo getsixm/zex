@@ -53,6 +53,10 @@ A server created with the ZexM launcher has them too. Each one has its own repos
 | [`zex_speedo`](https://github.com/getsixm/zex_speedo) | the speedometer |
 | [`zex_target`](https://github.com/getsixm/zex_target) | the Alt eye |
 
+## What changed
+
+Each version, with the newest first: [CHANGELOG](CHANGELOG.md).
+
 ## Documentation
 
 - [getzexm.com/docs](https://getzexm.com/docs/), in English and in French.

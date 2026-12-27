@@ -118,7 +118,7 @@ end)
 
 -- ZexM says 0 for a vehicle that is gone: it is looked for first.
 ZEX.Publish('SameInstanceAsVehicle', function(id, vehicle)
-  if math.type(vehicle) ~= 'integer' or not SixM.GetNetworkVehicle or not SixM.GetNetworkVehicle(vehicle) then return false end
+  if math.type(vehicle) ~= 'integer' or not ZexM.GetNetworkVehicle or not ZexM.GetNetworkVehicle(vehicle) then return false end
   local a = ZEX.GetInstance(id)
   return a ~= nil and a == (GetEntityRoutingBucket and math.tointeger(tonumber(GetEntityRoutingBucket(vehicle))) or 0)
 end)

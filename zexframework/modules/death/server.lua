@@ -117,8 +117,8 @@ end
 
 local function send(src, o)
   local p = o.place
-  if p then SixM.AllowPlayerTeleport(src, p.x, p.y, p.z) end
-  if SixM.AllowHealing then SixM.AllowHealing(src, 10) end   -- their health goes back up
+  if p then ZexM.AllowPlayerTeleport(src, p.x, p.y, p.z) end
+  if ZexM.AllowHealing then ZexM.AllowHealing(src, 10) end   -- their health goes back up
   TriggerClientEvent('zex:revive', src, { x = p and p.x, y = p and p.y, z = p and p.z, h = p and p.h, black = C.Black, health = o.health, n = o.n })
 end
 
@@ -329,7 +329,7 @@ local function accept(src, told)
   TriggerClientEvent('zex:deathOver', src)
   TriggerEvent('zex:playerRevived', src)
 end
--- SixM.RevivePlayer, called by any resource. Without 'script', their game got up by itself: refused as before.
+-- ZexM.RevivePlayer, called by any resource. Without 'script', their game got up by itself: refused as before.
 AddEventHandler('sixm:playerRevived', function(src, by)
   if by == 'script' and states[src] then accept(src, true) end
 end)

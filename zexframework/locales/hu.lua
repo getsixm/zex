@@ -287,6 +287,7 @@ return {
     hint_character = 'a száma, a /id mutatja',
     hint_bringall = 'back: mindenki oda, ahol volt; stop; semmi: mindenki ide',
     hint_stopweapon = 'on vagy off; semmi: a mostani ellenkezője',
+    hint_dv = 'méter: minden jármű körülötted; üres: a legközelebbi',
     hint_dvall = 'méter (50, ha üres), all, vagy empty: amiben nem ül senki',
 
     -- The names above the heads

@@ -103,7 +103,7 @@ function ZEX.IsPlaced()
 end
 
 function ZEX.InWorld()
-  if GetIsLoadingScreenActive() or (SixM.IsLoadingScreenShown and SixM.IsLoadingScreenShown()) then return false end
+  if GetIsLoadingScreenActive() or (ZexM.IsLoadingScreenShown and ZexM.IsLoadingScreenShown()) then return false end
   return ZEX.IsPlaced()
 end
 

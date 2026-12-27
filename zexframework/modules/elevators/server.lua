@@ -58,7 +58,7 @@ end
 -- inside: are they in the cabin, seen by the server. Not known: nobody gets the exception.
 AddEventHandler('sixm:elevatorRequest', function(src, id, wanted, inside)
   if #lifts == 0 then return end
-  local floor, e = math.tointeger(tonumber(wanted)), SixM.GetElevatorState and SixM.GetElevatorState(id)
+  local floor, e = math.tointeger(tonumber(wanted)), ZexM.GetElevatorState and ZexM.GetElevatorState(id)
   local rules = e and rulesOf(e.coords)
   if e and floor and (not rules or may(src, rules[floor]) or inside == false and callsFrom(src, e, floor)) then return end
   CancelEvent()

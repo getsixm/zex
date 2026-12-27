@@ -29,8 +29,8 @@ function ZEX.Unseen(src, reason, yes)
   local l = unseen[src] or {}
   l[reason] = yes or nil
   unseen[src] = next(l) and l or nil
-  if SixM.SetPlayerAuthority then SixM.SetPlayerAuthority(src, 'all', unseen[src] and 0 or 5) end
-  if SixM.HidePlayer then SixM.HidePlayer(src, unseen[src] ~= nil) end   -- a ZexM without it: only their own game hides them
+  if ZexM.SetPlayerAuthority then ZexM.SetPlayerAuthority(src, 'all', unseen[src] and 0 or 5) end
+  if ZexM.HidePlayer then ZexM.HidePlayer(src, unseen[src] ~= nil) end   -- a ZexM without it: only their own game hides them
 end
 function ZEX.HasUnseen(src) return unseen[src] ~= nil end
 AddEventHandler('playerDropped', function()
@@ -89,6 +89,6 @@ add('clearall', function(src)
 end)
 
 add('weather', function(src, args)
-  if SixM.SetWorldWeather(args.weather, Config.WeatherSeconds) == false then return answer(src, ZEX.PickText('zex_inventory', nil, 'unavailable'), 'error') end
+  if ZexM.SetWorldWeather(args.weather, Config.WeatherSeconds) == false then return answer(src, ZEX.PickText('zex_inventory', nil, 'unavailable'), 'error') end
   answer(src, T('done'), 'success')
 end, { { name = 'weather', type = 'weather', help = table.concat(ZEX.Sorted(Config.Weathers), ', ') } })

@@ -287,6 +287,7 @@ return {
     hint_character = 'its number, shown by /id',
     hint_bringall = 'back: each one where they were; stop; nothing: everyone here',
     hint_stopweapon = 'on or off; nothing: the other way round',
+    hint_dv = 'metres: all those around you; nothing: the closest one',
     hint_dvall = 'metres (50 if empty), all, or empty: with nobody inside',
 
     -- The names above the heads
