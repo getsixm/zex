@@ -469,6 +469,7 @@ return {
     why_ground = 'Det ligger för många saker på marken',
     why_busy = 'Någon söker redan igenom den',
     why_refused = 'Det här kan inte läggas här',
+    no_phone = 'Telefonen är inte påslagen på den här servern',
     why_does_not_fit = 'Det går inte ihop med det du har på dig',
     key_window = 'Öppna inventariet',
     key_quick = 'Snabbåtkomst %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Reparera',
     clean = 'Rengör',
     engine = 'Starta eller stäng av motorn',
+    window = 'Veva ner eller upp din ruta',
     give = 'Ge',
     cuff = 'Sätt på handbojor',
     uncuff = 'Ta av handbojorna',
@@ -566,6 +568,14 @@ return {
     not_now = 'Det går inte just nu',
     no_room = 'Inte tillräckligt med plats',
     no_money = 'Du har inte tillräckligt med pengar',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interiörer är avstängda på den här servern: lägg till "set 6m_interieurs 1" i konfigurationen.',
+    unknown = 'Okänd interiör: %s',
+    found = 'Hittade interiörer: %d av %d',
+    not_kept = 'Den här versionen kan inte hålla interiörer i minnet: de laddas när du är nära.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Skärmen för att skapa karaktären kan inte visas på den här datorn just nu. Du spelar med en tillfällig karaktär, inget sparas. Skapa din egen med /%s, eller anslut igen.',
     arrival_clothes = 'Spelet satte inte på dina kläder. De är inte förlorade. Försök igen.',
     clothes_not_read = 'Alla dina kläder är inte lästa än. Vänta en stund och spara sedan igen.',
+    clothes_too_many = 'Den här klädseln har %d delar, och %d är det högsta. Den förra är kvar: ta av några och spara sedan igen.',
     get_up = 'Res dig och kliv ur fordonet först.',
     only_at_start = 'Ändra din karaktär vid ankomstpunkten: %d m bort, nu på din karta.',
     arrival_point = 'Ankomstplats',

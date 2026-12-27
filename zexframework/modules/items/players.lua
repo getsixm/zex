@@ -207,7 +207,11 @@ M.useItem = here(function(s, slot)
   local item = I.View(inventory(s), slot or 0)
   if not item then return false, 'empty' end
   local u = uses[item.name]
-  if not u then return false, 'no_use' end
+  if not u then
+    TriggerEvent('zex:itemNoUse', s.src, item)   -- cancelled: another script took care of it
+    if WasEventCanceled() then return true end
+    return false, 'no_use'
+  end
   TriggerEvent('zex:itemUsed', s.src, item)
   CreateThread(function()
     local ok, err = pcall(u.f, s.src, item)

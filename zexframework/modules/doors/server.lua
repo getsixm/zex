@@ -5,6 +5,8 @@ local GAP = 3.0            -- metres: nobody else and no vehicle this close to t
 local opened = {}          -- number of the door → its place when it was opened: a garage door that is up has moved
 
 local function on(setting) return GetConvarInt(setting, 0) == 1 end
+-- A door of a map added by a resource: its number starts like this. Nothing in the game opens it, so Alt always does.
+local function ofMap(doors) return type(doors) == 'table' and type(doors[1]) == 'table' and tostring(doors[1][1]):sub(1, 10) == '0x5a4d4150' end
 local function number(v) v = tonumber(v) return v and v == v and math.abs(v) < 100000 and v + 0.0 or nil end
 
 -- Someone else under it: not the one who closes it, they see it.
@@ -21,7 +23,7 @@ end
 
 RegisterNetEvent('zex:door', function(doors, open, garage, mx, my, mz)
   local src = source
-  if not on(garage and '6m_garages_alt' or '6m_portes_alt') or type(doors) ~= 'table' or type(open) ~= 'boolean' or not SixM.SetDoorOpen then return end
+  if not on(garage and '6m_garages_alt' or '6m_portes_alt') and not ofMap(doors) or type(doors) ~= 'table' or type(open) ~= 'boolean' or not SixM.SetDoorOpen then return end
   local ped = GetPlayerPed(src)
   if ped == 0 or ZEX.IsDead(src) then return end
   local me = GetEntityCoords(ped)

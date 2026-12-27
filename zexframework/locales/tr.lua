@@ -469,6 +469,7 @@ return {
     why_ground = 'Yerde çok fazla eşya var',
     why_busy = 'Biri zaten arıyor',
     why_refused = 'Bu buraya konamaz',
+    no_phone = 'Telefon bu sunucuda açık değil',
     why_does_not_fit = 'Üzerindekilerle uymuyor',
     key_window = 'Envanteri aç',
     key_quick = 'Hızlı erişim %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Onar',
     clean = 'Temizle',
     engine = 'Motoru çalıştır veya durdur',
+    window = 'Camını indir veya kaldır',
     give = 'Ver',
     cuff = 'Kelepçele',
     uncuff = 'Kelepçeyi çıkar',
@@ -566,6 +568,14 @@ return {
     not_now = 'Bunu şimdi yapamazsın',
     no_room = 'Yeterli yer yok',
     no_money = 'Yeterli paran yok',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Bu sunucuda iç mekanlar kapalı: yapılandırmaya "set 6m_interieurs 1" ekle.',
+    unknown = 'Bilinmeyen iç mekan: %s',
+    found = 'Bulunan iç mekanlar: %d / %d',
+    not_kept = 'Bu sürüm iç mekanları bellekte tutamıyor: yakındayken yüklenirler.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Karakter oluşturma ekranı şu anda bu bilgisayarda gösterilemiyor. Geçici bir karakterle oynuyorsun, hiçbir şey kaydedilmiyor. Kendininkini oluşturmak için: /%s ya da yeniden gir.',
     arrival_clothes = 'Oyun kıyafetlerini giydirmedi. Kaybolmadılar. Tekrar dene.',
     clothes_not_read = 'Kıyafetlerinin hepsi henüz okunmadı. Biraz bekle, sonra tekrar kaydet.',
+    clothes_too_many = 'Bu kıyafette %d parça var, en fazla %d olabilir. Önceki kıyafetin korunuyor: birkaçını çıkar, sonra tekrar kaydet.',
     get_up = 'Önce ayağa kalk ve araçtan in.',
     only_at_start = 'Karakterini değiştirmek için varış noktasına git: %d m uzakta ve artık haritanda.',
     arrival_point = 'Varış noktası',

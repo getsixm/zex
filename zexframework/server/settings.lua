@@ -39,7 +39,7 @@ local DEFAULTS = {
   RenameItems = true,          -- players can give another name to what they carry
   VehicleTrunk = { slots = 30, weight = 60000 },    -- slots = 0: no trunk
   VehicleGlovebox = { slots = 5, weight = 5000 },   -- slots = 0: no glovebox
-  Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {}, Banned = {}, PerPlayer = 0, CleanEvery = 0 },   -- 0.7: slower, 2: twice as fast; 0: the engine never breaks
+  Vehicles = { Speed = 1.0, EngineDamage = 1.0, Models = {}, Banned = {}, PerPlayer = 0, CleanEvery = 0, Keep = {}, KeepMax = 60 },   -- 0.7: slower, 2: twice as fast; 0: the engine never breaks
   VehicleDays = 30,            -- days without being opened before the trunk of a vehicle ZEX does not know is erased; 0: never
   GroundMinutes = 15,          -- how long a dropped item stays; 0: until the server restarts
   GroundMax = 1000,            -- the most items on the ground at the same time; 0: no limit
@@ -146,6 +146,12 @@ local function resource(v)
   if type(v) ~= 'string' or v:find('[^%w_%-]') then return 'the name of a resource, or \'\'' end
 end
 
+local function models(l)
+  local form = 'names of vehicles, like { \'rhino\', \'lazer\' }'
+  if type(l) ~= 'table' then return form end
+  for _, name in pairs(l) do if type(name) ~= 'string' or not name:match('^[%w_]+$') then return form end end
+end
+
 local RULES = {
   Language = function(v)
     if type(v) == 'string' and v:match('^%l[%w_%-]*$') and LoadResourceFile(RES, 'locales/' .. v .. '.lua') then return nil end
@@ -187,11 +193,7 @@ local RULES = {
   CameraSeconds = { 1, 60 },
   MaxMoney = { 0, 9000000000000000 },
   PayEvery = { 0, 1440 }, ItemWeight = { 0, 100000000 }, ItemSlots = { 1, 200 }, ItemDistance = { 1, 50 }, GroundMinutes = { 0, 1440 }, GroundMax = { 0, 100000 }, GroundMaxPlayer = { 0, 100000 },
-  Vehicles = { Speed = { 0.1, 2 }, EngineDamage = { 0, 10 }, PerPlayer = { 0, 100 }, CleanEvery = { 0, 1440 }, Banned = function(l)
-    local form = 'names of vehicles, like { \'rhino\', \'lazer\' }'
-    if type(l) ~= 'table' then return form end
-    for _, name in pairs(l) do if type(name) ~= 'string' or not name:match('^[%w_]+$') then return form end end
-  end, Models = function(l)
+  Vehicles = { Speed = { 0.1, 2 }, EngineDamage = { 0, 10 }, PerPlayer = { 0, 100 }, CleanEvery = { 0, 1440 }, Keep = models, KeepMax = { 0, 1000 }, Banned = models, Models = function(l)
     local form = 'lines like { models = { \'sultan\' }, Speed = 0.8, EngineDamage = 2 }, Speed from 0.1 to 2, EngineDamage from 0 to 10'
     if type(l) ~= 'table' then return form end
     local function between(n, low, high) return n == nil or type(n) == 'number' and n >= low and n <= high end

@@ -149,8 +149,17 @@ end)
 
 -- The server keeps where they leave: is there ground just below? A roof or a bridge is ground. Told when it changes.
 local ON_FOOT, IN_VEHICLE = 3.0, 8.0   -- metres, from the middle of the character or of the vehicle
+-- A place where nobody can come back. 'under': no ground below, under the level of the sea: they fell through the map. A metro or
+-- a basement has a ground. 'water': they swim, or died in the water. before: the last answer, a body sinks to the bottom.
+local SEA = -3.0
+local function says(native, ped) return native ~= nil and native(ped) == true end
+local function lostPlace(ped, p, z, air, before)
+  if says(IsPedSwimming, ped) or says(IsPedSwimmingUnderWater, ped) then return 'water' end
+  if IsEntityDead(ped) and (air or before == 'water') and says(IsEntityInWater, ped) then return 'water' end
+  return z == false and p.z < SEA and 'under' or nil
+end
 local function followGround()
-  local told
+  local told, lost
   while true do
     local ped = PlayerPedId()
     local p = ZEX.IsPlaced() and GetEntityCoords(ped)
@@ -158,9 +167,10 @@ local function followGround()
     if z ~= nil and p then
       local inside = GetVehiclePedIsIn(ped, false)
       local air = not z or p.z - z > (inside and inside ~= 0 and IN_VEHICLE or ON_FOOT)
-      if air ~= told then
-        told = air
-        TriggerServerEvent('zex:air', air)
+      local where = lostPlace(ped, p, z, air, lost)
+      if air ~= told or where ~= lost then
+        told, lost = air, where
+        TriggerServerEvent('zex:air', air, where)
       end
     end
     Wait(500)

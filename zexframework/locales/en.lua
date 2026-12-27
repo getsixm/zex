@@ -469,6 +469,7 @@ return {
     why_ground = 'Too many items on the ground',
     why_busy = 'Someone is already searching it',
     why_refused = 'This cannot go here',
+    no_phone = 'The phone is not turned on on this server',
     why_does_not_fit = 'It does not go with what you are wearing',
     key_window = 'Open the inventory',
     key_quick = 'Quick access %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Repair',
     clean = 'Clean',
     engine = 'Turn the engine on or off',
+    window = 'Lower or raise your window',
     give = 'Give',
     cuff = 'Handcuff',
     uncuff = 'Remove the handcuffs',
@@ -566,6 +568,14 @@ return {
     not_now = 'You cannot do this now',
     no_room = 'Not enough room',
     no_money = 'You do not have enough money',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interiors are turned off on this server: add "set 6m_interieurs 1" to its config.',
+    unknown = 'Unknown interior: %s',
+    found = 'Interiors found: %d of %d',
+    not_kept = 'This version cannot keep interiors in memory: they load when you are near.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'The creation screen cannot be shown on this PC right now. You are playing with a temporary character, nothing is kept. To create yours: /%s, or join again.',
     arrival_clothes = 'The game did not put your clothes on. They are not lost. Try again.',
     clothes_not_read = 'Your clothes are not all read yet. Wait a moment, then save again.',
+    clothes_too_many = 'This outfit has %d pieces, and %d is the most. The one you had is kept: take a few off, then save again.',
     get_up = 'Get up and leave your vehicle first.',
     only_at_start = 'Go to the arrival point to change your character: it is %d m away, on your map.',
     arrival_point = 'Arrival point',

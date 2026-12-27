@@ -99,6 +99,21 @@ local function queries(r, l)
   for _, add in ipairs(Players.OnSave) do add(r, l) end
 end
 
+-- Under the level of the sea: a metro, a basement, or under the map. The height alone never says which one.
+local SEA = -3.0
+function Players.IsLow(p) return p ~= nil and p.z < SEA end
+
+-- Records of before: some were kept under the map, and came back there each time. No ground was marked there: the last ground
+-- known takes its place, or the arrival point, for the death too. Nothing else of the record changes.
+function Players.Mend(r)
+  local at = ZEX.Place(r.position)
+  if not at or not r.position.air or r.position.water or not Players.IsLow(at) then return end
+  local to = ZEX.Place(r.position.ground) or ZEX.StartPoint()
+  r.position, r.mended = { x = to.x, y = to.y, z = to.z, h = to.h }, true   -- mended: written soon, even if they do not move
+  if type(r.death) == 'table' and Players.IsLow(ZEX.Place(r.death)) then r.death.x, r.death.y, r.death.z, r.death.h = to.x, to.y, to.z, to.h end
+  print(('^3Character %s was kept under the map (%.1f, %.1f, %.1f): put back at %.1f, %.1f, %.1f^7'):format(r.id, at.x, at.y, at.z, to.x, to.y, to.z))
+end
+
 -- The record of the account, created the first time. nil if the database did not answer.
 -- name: nil if the player is away. wanted: the number of the character; nil: the last one they played.
 local function readRecord(id, name, wanted)
@@ -134,6 +149,7 @@ local function readRecord(id, name, wanted)
     death = ZEX.ReadJson(row.death), status = ZEX.ReadJson(row.status), licenses = ZEX.ReadJson(row.licenses), oldAccounts = ZEX.ReadJson(row.accounts),
     isNew = isNew,   -- the first time this account joins
   }
+  Players.Mend(r)
   local after = {}
   for _, load in ipairs(Players.OnLoad) do
     local f = load(r)
@@ -295,7 +311,7 @@ function Players.Switch(s, wanted)
   r.isNew = r.position == nil
   s.late = false
   -- Their place is read again once their game has moved them.
-  s.inGame, s.height = nil, nil
+  s.inGame, s.height, s.fresh, s.solid, s.doubt = nil, nil, nil, nil, nil
   SetTimeout(8000, function() if sessions[s.src] == s then s.inGame = Players.inGame[s.src] end end)
   ZEX.Death.Forget(s.src)
   ZEX.Death.Restore(s)
@@ -469,10 +485,29 @@ function Players.Where(src)
   return p and { x = round(p.x), y = round(p.y), z = round(p.z), h = round(h or 0.0) } or nil
 end
 
+-- The last place that had a ground, for who falls under the map or dies in the water. nil: none is known.
+-- s.fresh: the last reading on a ground; s.solid: the one before; s.doubt: the place in the record may have no ground.
+local function clean(p) return p and { x = p.x, y = p.y, z = p.z, h = p.h } or nil end
+function Players.Ground(s)
+  local old = s.record.position
+  if s.fresh or s.solid then return clean(s.fresh or s.solid) end
+  if not old or s.doubt then return nil end
+  if old.air or old.water then return clean(old.ground) end
+  return clean(old)
+end
+
 -- The game of the player says if there is ground just below; the place itself is always read here.
-RegisterNetEvent('zex:air', function(yes)
+-- lost: 'under' the map, or in the 'water' (client/player.lua). It can only send them back to their own last ground.
+local STALE = 1500   -- milliseconds: read just before their game said that they fell, it may be under the map already
+RegisterNetEvent('zex:air', function(yes, lost)
   local s = sessions[source]
-  if s then s.air = yes == true end
+  if not s then return end
+  s.air, s.lost = yes == true, (lost == 'under' or lost == 'water') and lost or nil
+  if s.lost == 'under' and s.fresh and GetGameTimer() - s.freshAt < STALE then
+    s.fresh = nil
+    s.doubt = not s.solid or nil
+  end
+  if s.lost and s.record then ZEX.Death.Lost(s) end
 end, { debit = 5 })
 
 -- Without an answer: more than 5 m up or down since the last reading is not walking. The reading when they
@@ -486,15 +521,22 @@ local function inAir(s, z)
   return s.height.air
 end
 
--- air: they were flying or falling, there is no ground there. ground is then the last place that had some.
+-- air: they were flying or falling, there is no ground there; water: they swam. ground is then the last place that had some.
+-- Under the map: that last ground is kept, never where they fell.
 function Players.ReadPosition(s)
   if not s.inGame then return end
   local from = ZEX.WatchedFrom and ZEX.WatchedFrom(s.src)   -- /watch: where they really are, not on the player they watch
   local p, old = from and { x = from.x, y = from.y, z = from.z, h = from.h } or Players.Where(s.src), s.record.position
   if not p then return end
-  p.air = inAir(s, p.z) or nil
-  if old and old.air == p.air and #(vector3(old.x, old.y, old.z) - vector3(p.x, p.y, p.z)) < 1.0 then return end
-  if p.air and old then p.ground = old.air and old.ground or not old.air and { x = old.x, y = old.y, z = old.z, h = old.h } or nil end
+  p.air, p.water = inAir(s, p.z) or nil, s.lost == 'water' or nil
+  local ground = Players.Ground(s)
+  if s.lost == 'under' and ground then p = ground
+  elseif p.air or p.water then p.ground = ground
+  else
+    s.solid, s.fresh, s.freshAt, s.doubt = s.fresh or s.solid, clean(p), GetGameTimer(), nil
+    if s.air == false then ZEX.Death.OnGround(s, p) end
+  end
+  if old and old.air == p.air and old.water == p.water and #(vector3(old.x, old.y, old.z) - vector3(p.x, p.y, p.z)) < 1.0 then return end
   s.record.position = p
   S.Change(s.record, 60000)
 end

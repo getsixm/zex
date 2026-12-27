@@ -67,6 +67,8 @@ Config.Vehicles = {
   Banned = {},              -- vehicles nobody can have, by the name of /car: { 'rhino', 'lazer' }
   PerPlayer = 0,            -- the most each player can have out: the oldest empty one goes. 0: no limit
   CleanEvery = 0,           -- minutes between two removals of the empty vehicles, announced. 0: never
+  Keep = {},                -- vehicles the two lines above never remove: { 'seashark', 'sedna', 'azure' }
+  KeepMax = 60,             -- above this number of them in all, the oldest empty ones go, never with somebody close. 0: no limit
 }
 
 -- The parts of ZEX. false: off, for example to use your own resource.

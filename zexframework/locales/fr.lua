@@ -469,6 +469,7 @@ return {
     why_ground = "Trop d'objets au sol",
     why_busy = "Quelqu'un le fouille déjà",
     why_refused = 'Ça ne peut pas aller ici',
+    no_phone = "Le téléphone n'est pas activé sur ce serveur",
     why_does_not_fit = 'Ça ne va pas avec ce que tu portes',
     key_window = "Ouvrir l'inventaire",
     key_quick = 'Accès rapide %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Réparer',
     clean = 'Nettoyer',
     engine = 'Allumer ou couper le moteur',
+    window = 'Baisser ou remonter ta vitre',
     give = 'Donner',
     cuff = 'Menotter',
     uncuff = 'Enlever les menottes',
@@ -566,6 +568,14 @@ return {
     not_now = 'Impossible pour le moment',
     no_room = 'Pas assez de place',
     no_money = "Tu n'as pas assez d'argent",
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Les intérieurs sont éteints sur ce serveur : ajoute « set 6m_interieurs 1 » à sa configuration.',
+    unknown = 'Intérieur inconnu : %s',
+    found = 'Intérieurs trouvés : %d sur %d',
+    not_kept = 'Cette version ne peut pas garder les intérieurs en mémoire : ils se chargent quand tu es près.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'L\'écran de création ne peut pas s\'afficher sur ce PC pour le moment. Tu joues avec un personnage provisoire, rien n\'est enregistré. Pour créer le tien : /%s, ou reviens sur le serveur.',
     arrival_clothes = "Le jeu n'a pas mis tes vêtements. Ils ne sont pas perdus. Réessaie.",
     clothes_not_read = 'Tes vêtements ne sont pas encore tous lus. Attends un instant, puis enregistre encore.',
+    clothes_too_many = "Cette tenue a %d pièces, et %d est le maximum. Celle d'avant est gardée : enlèves-en quelques-unes, puis enregistre encore.",
     get_up = "Relève-toi et sors de ton véhicule d'abord.",
     only_at_start = "Change ton personnage au point d'arrivée : à %d m, maintenant sur ta carte.",
     arrival_point = "Point d'arrivée",

@@ -469,6 +469,7 @@ return {
     why_ground = 'Er liggen te veel spullen op de grond',
     why_busy = 'Iemand doorzoekt hem al',
     why_refused = 'Dit kan hier niet in',
+    no_phone = 'De telefoon staat niet aan op deze server',
     why_does_not_fit = 'Dat past niet bij wat je draagt',
     key_window = 'Inventaris openen',
     key_quick = 'Snelle toegang %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Repareren',
     clean = 'Schoonmaken',
     engine = 'Motor aan- of uitzetten',
+    window = 'Je raam omlaag of omhoog',
     give = 'Geven',
     cuff = 'Boeien',
     uncuff = 'Handboeien afdoen',
@@ -566,6 +568,14 @@ return {
     not_now = 'Dat kan nu niet',
     no_room = 'Niet genoeg plek',
     no_money = 'Je hebt niet genoeg geld',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interieurs staan uit op deze server: voeg "set 6m_interieurs 1" toe aan de configuratie.',
+    unknown = 'Onbekend interieur: %s',
+    found = 'Gevonden interieurs: %d van %d',
+    not_kept = 'Deze versie kan interieurs niet in het geheugen houden: ze laden als je dichtbij bent.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Het scherm om je personage te maken kan nu niet op deze pc worden getoond. Je speelt met een tijdelijk personage, er wordt niets bewaard. Maak het jouwe met /%s, of kom opnieuw binnen.',
     arrival_clothes = 'Het spel heeft je kleding niet aangetrokken. Die is niet verloren. Probeer het opnieuw.',
     clothes_not_read = 'Je kleding is nog niet helemaal gelezen. Wacht even en sla dan opnieuw op.',
+    clothes_too_many = 'Deze outfit heeft %d onderdelen en %d is het maximum. De vorige blijft bewaard: doe er een paar uit en sla dan opnieuw op.',
     get_up = 'Sta eerst op en stap uit je voertuig.',
     only_at_start = 'Wijzig je personage bij het aankomstpunt: %d m verderop, nu op je kaart.',
     arrival_point = 'Aankomstpunt',

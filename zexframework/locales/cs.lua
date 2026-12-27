@@ -469,6 +469,7 @@ return {
     why_ground = 'Na zemi je příliš mnoho věcí',
     why_busy = 'Už ho někdo prohledává',
     why_refused = 'Sem to nepatří',
+    no_phone = 'Telefon není na tomto serveru zapnutý',
     why_does_not_fit = 'K tomu, co máš na sobě, to nejde',
     key_window = 'Otevřít inventář',
     key_quick = 'Rychlý přístup %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Opravit',
     clean = 'Vyčistit',
     engine = 'Zapnout nebo vypnout motor',
+    window = 'Stáhnout nebo vytáhnout své okénko',
     give = 'Dát',
     cuff = 'Nasadit pouta',
     uncuff = 'Sundat pouta',
@@ -566,6 +568,14 @@ return {
     not_now = 'Teď to nejde',
     no_room = 'Málo místa',
     no_money = 'Nemáš dost peněz',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interiéry jsou na tomto serveru vypnuté: přidej do nastavení „set 6m_interieurs 1“.',
+    unknown = 'Neznámý interiér: %s',
+    found = 'Nalezené interiéry: %d z %d',
+    not_kept = 'Tato verze neumí udržet interiéry v paměti: načtou se, když jsi blízko.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Obrazovku tvorby postavy teď na tomto PC nelze zobrazit. Hraješ s dočasnou postavou, nic se neukládá. Svou vytvoříš přes /%s, nebo se připoj znovu.',
     arrival_clothes = 'Hra ti neoblékla oblečení. Není ztracené. Zkus to znovu.',
     clothes_not_read = 'Tvoje oblečení ještě není celé načtené. Chvíli počkej a ulož ho znovu.',
+    clothes_too_many = 'Tohle oblečení má %d kusů, nejvíc jich může být %d. Předchozí zůstává: pár jich sundej a ulož znovu.',
     get_up = 'Nejdřív vstaň a vystup z vozidla.',
     only_at_start = 'Postavu změníš na místě příjezdu: je %d m daleko a teď ho máš na mapě.',
     arrival_point = 'Místo příjezdu',

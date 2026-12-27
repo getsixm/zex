@@ -2,6 +2,8 @@
 --   Banned       refused by /car; made another way, removed
 --   PerPlayer    above it, the oldest empty one of this player goes, never with somebody close to it
 --   CleanEvery   the empty ones go every so many minutes, announced one minute before
+--   Keep         the two above never take these, nor count them. Above KeepMax in all, the oldest empty ones with nobody
+--                close go all the same. /dv, /dvall and Banned take them as any other
 -- By itself ZEX never removes a vehicle of zex_vehicles (it belongs to a character) nor one made by a script of the server.
 local T, S = ZEX.Text, Config.Vehicles
 local CLOSE, AT_ONCE = 40.0, 10   -- metres; vehicles removed before a short rest
@@ -15,6 +17,18 @@ function ZEX.IsVehicleBanned(name)
   for b in pairs(banned) do if name:sub(1, #b + 1) == b .. '_' and name:find('_preset%d*$') then return true end end
   return false
 end
+
+-- The models of Keep, each with its ready looks.
+local kept = {}
+for _, name in pairs(S.Keep) do
+  name = name:lower()
+  kept[GetHashKey(name) & 0xFFFFFFFF] = true
+  for line in (ZEX.VehicleNames or ''):gmatch('[^\r\n]+') do
+    local look = line:match('^(%S+_preset%d+) ')
+    if look and look:sub(1, #name + 1) == name .. '_' then kept[GetHashKey(look) & 0xFFFFFFFF] = true end
+  end
+end
+local function isKept(v) return next(kept) ~= nil and kept[(GetEntityModel(v) or 0) & 0xFFFFFFFF] == true end
 
 -- How many people are inside; f(id) for each.
 local function inside(v, f)
@@ -62,6 +76,18 @@ local function belongs(v, keys)
   return info and info.key and keys[info.key] or false
 end
 
+-- Where everybody is, and whether somebody is close to a vehicle.
+local function everybody()
+  local l = {}
+  for _, id in ipairs(GetPlayers()) do l[#l + 1] = ZEX.GetPlayerCoords(tonumber(id)) end
+  return l
+end
+local function isClose(v, people)
+  local p = GetEntityCoords(v)
+  for _, q in ipairs(people) do if #(vector3(p.x, p.y, p.z) - vector3(q.x, q.y, q.z)) < CLOSE then return true end end
+  return false
+end
+
 -- /dvall ---------------------------------------------------------------------------------------------
 
 if ZEX.Module('commands') then
@@ -102,7 +128,7 @@ end
 local function empties(keys)
   local l = {}
   for _, v in ipairs(GetAllVehicles()) do
-    if maker(v) > 1 and inside(v) == 0 and not belongs(v, keys) then l[#l + 1] = v end
+    if maker(v) > 1 and not isKept(v) and inside(v) == 0 and not belongs(v, keys) then l[#l + 1] = v end
   end
   return l
 end
@@ -146,19 +172,14 @@ local function removeExtra()
   local of, people, keys = {}, nil, nil
   for _, v in ipairs(GetAllVehicles()) do
     local who = maker(v)
-    if who > 1 then of[who] = of[who] or {} table.insert(of[who], v) end
+    if who > 1 and not isKept(v) then of[who] = of[who] or {} table.insert(of[who], v) end
   end
   for _, l in pairs(of) do
     if #l > S.PerPlayer then
-      if not people then
-        people = {}
-        for _, id in ipairs(GetPlayers()) do people[#people + 1] = ZEX.GetPlayerCoords(tonumber(id)) end
-      end
+      people = people or everybody()
       local free = {}   -- those that can go: empty, nobody close
       for _, v in ipairs(l) do
-        local p, seen = GetEntityCoords(v), inside(v) > 0
-        for _, q in ipairs(people) do seen = seen or #(vector3(p.x, p.y, p.z) - vector3(q.x, q.y, q.z)) < CLOSE end
-        if not seen then free[#free + 1] = v end
+        if inside(v) == 0 and not isClose(v, people) then free[#free + 1] = v end
       end
       if free[1] then   -- the database is only asked then
         keys = keys or owned()
@@ -175,17 +196,43 @@ local function removeExtra()
   end
 end
 
-if next(banned) or S.PerPlayer > 0 then
+-- Too many of Keep: the oldest go first, by their order of arrival on the server.
+local arrived, last = {}, 0
+local function removeKept()
+  local l, now = {}, {}
+  for _, v in ipairs(GetAllVehicles()) do if maker(v) > 1 and isKept(v) then l[#l + 1] = v end end
+  table.sort(l)
+  for _, v in ipairs(l) do
+    if not arrived[v] then last = last + 1 end
+    now[v] = arrived[v] or last
+  end
+  arrived = now
+  local left = #l - S.KeepMax
+  if S.KeepMax == 0 or left <= 0 then return end
+  local people, free = everybody(), {}
+  for _, v in ipairs(l) do if inside(v) == 0 and not isClose(v, people) then free[#free + 1] = v end end
+  local keys = free[1] and owned()
+  if not keys then return end
+  table.sort(free, function(a, b) return now[a] < now[b] end)
+  for _, v in ipairs(free) do
+    if left <= 0 then break end
+    if not belongs(v, keys) and inside(v) == 0 then DeleteEntity(v) left = left - 1 end
+  end
+end
+
+local keeps = next(kept) and (S.PerPlayer > 0 or S.CleanEvery > 0)
+if next(banned) or S.PerPlayer > 0 or keeps then
   S.models = {}
   for name in pairs(banned) do S.models[GetHashKey(name) & 0xFFFFFFFF] = name end
   CreateThread(function()
     local turn = 0
     while true do
       Wait(250)
-      turn = (turn + 1) % 8   -- the banned ones four times a second, the extra ones every two seconds
+      turn = (turn + 1) % 40   -- the banned ones four times a second, the extra ones every two seconds, those of Keep every ten
       local ok, problem = pcall(function()
         if next(banned) then removeBanned() end
-        if turn == 0 and S.PerPlayer > 0 then removeExtra() end
+        if turn % 8 == 0 and S.PerPlayer > 0 then removeExtra() end
+        if turn == 0 and keeps then removeKept() end
       end)
       if not ok then print('^1vehicles: ' .. tostring(problem) .. '^7') Wait(30000) end
     end

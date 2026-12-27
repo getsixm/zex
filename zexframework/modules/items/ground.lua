@@ -254,10 +254,21 @@ AddEventHandler('zex:playerDropped', function(src)
   known[src] = nil
   for _, d in pairs(ground) do if d.by == src then d.by = nil end end   -- the next one with this number is someone else
 end)
+-- An instance made with SixM.CreateInstance says nothing to ZEX when it closes. Its number never comes back, so what lay
+-- there is lost. Asked for player 0: ZexM answers for the instance, and moves nobody.
+local function closed(n)
+  if n == 0 or ZEX.IsOurInstance(n) or not SixM.EnterInstance then return false end
+  local ok, why = SixM.EnterInstance(n, 0)
+  return not ok and why == 'this instance is closed'
+end
 CreateThread(function()
   while true do
     Wait(30000)
-    local t = os.time()
-    for _, id in ipairs(ZEX.Keys(ground)) do if t >= ground[id].stop and not I.Searcher(id) then removeDrop(id) end end
+    local t, over = os.time(), {}
+    for _, id in ipairs(ZEX.Keys(ground)) do
+      local d = ground[id]
+      if over[d.instance] == nil then over[d.instance] = closed(d.instance) end
+      if over[d.instance] or t >= d.stop and not I.Searcher(id) then removeDrop(id) end
+    end
   end
 end)

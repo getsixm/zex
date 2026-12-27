@@ -3,7 +3,7 @@
 --   ZEX.IsDead(id)                                true or false
 --   ZEX.GetDeath(id)                              { since, seconds, x, y, z, h, cause, killer, killerName, killerId, weapon, part, distance, back }, or nil
 --   ZEX.KnockDown(id, { cause = , killer = })     puts a player down
---   ZEX.Revive(id, { x, y, z, h }, health)        gets them up; no place: where they are
+--   ZEX.Revive(id, { x, y, z, h }, health)        gets them up; no place: where they are, or their last ground if they are under the map
 --   ZEX.AllowRevive(id)                          your own script is about to get them up in their game: ZEX follows
 --   ZEX.HoldDeath(id, seconds)                    someone helps them: they do not get up alone before, nor with the key; 0: stop waiting
 -- KnockDown, Revive, AllowRevive and HoldDeath return true, or false and why: 'left', 'alive', 'dead', 'point', 'disabled'.
@@ -45,10 +45,28 @@ local function store(src)
   if st then
     d = {}
     for _, k in ipairs(KEPT) do d[k] = st[k] end
+    if st.safe then d.x, d.y, d.z, d.h = st.safe.x, st.safe.y, st.safe.z, st.safe.h end
   end
   if d == nil and s.record.death == nil then return end
   s.record.death = d
   S.Change(s.record)
+end
+
+-- Dead under the map or in the water (s.lost): they come back at their last ground, else at the arrival point. st.x, y, z stay
+-- where they really are, for the doctors. st.safe: where the database says.
+local function safePlace(s) return s and s.lost and (Players.Ground(s) or ZEX.StartPoint()) or nil end
+function D.Lost(s)
+  local st = states[s.src]
+  if st and not st.safe then st.safe = safePlace(s); store(s.src) end
+end
+-- Moved by ZEX while they are dead (modules/spawn): they come back there.
+function D.Moved(src, p)
+  if states[src] then states[src].safe, states[src].check = ZEX.Copy(p), nil; store(src) end
+end
+-- They came back dead at a place that may have had no ground (D.Check): where their game put them is kept instead.
+function D.Check(src) if states[src] then states[src].check = true end end
+function D.OnGround(s, p)
+  if states[s.src] and states[s.src].check then D.Moved(s.src, p) end
 end
 
 -- The bullet that has just killed them, once: an older one has nothing to do with this death.
@@ -87,7 +105,7 @@ local function down(src, info, again)
   orders[src], seen[src] = nil, 0
   states[src] = { since = os.time(), at = GetGameTimer(), x = p.x, y = p.y, z = p.z, h = p.h,
     cause = info.cause, killer = info.killer, killerName = info.killerName, killerId = info.killerId, weapon = info.weapon, part = info.part, distance = info.distance,
-    hold = info.hold }
+    hold = info.hold, safe = safePlace(Players.Session(src)) }
   if early[src] and GetGameTimer() < early[src] then states[src].allowed = GetGameTimer() + ALLOWED + LATE end
   early[src] = nil
   store(src)
@@ -104,12 +122,19 @@ local function send(src, o)
   TriggerClientEvent('zex:revive', src, { x = p and p.x, y = p and p.y, z = p and p.z, h = p and p.h, black = C.Black, health = o.health, n = o.n })
 end
 
+-- Under the map there is nothing to stand on: without a place, they get up at their last ground, else at the arrival point.
+local function outOfTheVoid(src)
+  local s = Players.Session(src)
+  return s and s.record and s.lost == 'under' and ZEX.Place(Players.Ground(s) or ZEX.StartPoint()) or nil
+end
+
 local function revive(src, place, health)
   src = math.tointeger(tonumber(src))
   if not src or not DoesPlayerExist(src) then return false, 'left' end
   if orders[src] and not orders[src].done or not states[src] and readDead(src) ~= true then return false, 'alive' end
   local p = place ~= nil and ZEX.Place(place) or nil
   if place ~= nil and not p then return false, 'point' end
+  p = p or outOfTheVoid(src)
   health = tonumber(health)
   number = number + 1
   local o = { n = number, place = p, health = health and math.max(1, math.min(200, math.floor(health))) or nil, tries = 1, next = GetGameTimer() + 8000 }
@@ -217,6 +242,10 @@ end
 
 -- Their record is read. They left dead: they are still dead.
 function D.Restore(s)
+  if s.record.mended then
+    s.record.mended = nil
+    S.Change(s.record)
+  end
   if not ON then s.record.death = nil return end
   if states[s.src] then return store(s.src) end   -- died while the database did not answer
   local d = s.record.death
@@ -234,7 +263,7 @@ end
 
 -- Where a player who comes back dead must be.
 function D.Place(src)
-  return states[src] and ZEX.Place(states[src]) or nil
+  return states[src] and ZEX.Place(states[src].safe or states[src]) or nil
 end
 
 -- They leave in the instant of their death, before the second reading: it counts.
@@ -243,7 +272,7 @@ function D.Leaving(s)
   if (seen[s.src] or 0) > 0 or readDead(s.src) == true then
     local p, shot = Players.Where(s.src) or s.record.position or {}, bullet(s.src) or {}
     states[s.src] = { since = os.time(), x = p.x, y = p.y, z = p.z, h = p.h, cause = shot.cause, killer = shot.killer, killerName = shot.killerName,
-      weapon = shot.weapon, part = shot.part, distance = shot.distance }
+      weapon = shot.weapon, part = shot.part, distance = shot.distance, safe = safePlace(s) }
     store(s.src)
   end
 end

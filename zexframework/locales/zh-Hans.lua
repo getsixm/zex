@@ -469,6 +469,7 @@ return {
     why_ground = '地面上的物品太多',
     why_busy = '已有人在搜查',
     why_refused = '这个不能放在这里',
+    no_phone = '此服务器未启用手机',
     why_does_not_fit = '与你现在的穿着不搭',
     key_window = '打开背包',
     key_quick = '快捷栏%d',
@@ -490,6 +491,7 @@ return {
     repair = '修理',
     clean = '清洗',
     engine = '启动或关闭引擎',
+    window = '降下或升起你的车窗',
     give = '给予',
     cuff = '戴上手铐',
     uncuff = '解开手铐',
@@ -566,6 +568,14 @@ return {
     not_now = '你现在无法这样做',
     no_room = '空间不足',
     no_money = '你的钱不够',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = '此服务器未开启室内场景：请在配置中加入“set 6m_interieurs 1”。',
+    unknown = '未知的室内场景：%s',
+    found = '已找到室内场景：%d / %d',
+    not_kept = '此版本无法将室内场景保留在内存中：靠近时才会加载。',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = '此电脑目前无法显示角色创建界面。你正在使用临时角色，任何内容都不会保存。创建你的角色：/%s，或重新加入。',
     arrival_clothes = '游戏没有为你穿上衣服。衣服没有丢失，请重试。',
     clothes_not_read = '你的衣服尚未全部读取。请稍候，然后再次保存。',
+    clothes_too_many = '这套服装有 %d 件，最多 %d 件。之前的服装已保留：请脱下几件，然后再次保存。',
     get_up = '请先起身并离开载具。',
     only_at_start = '前往出生点才能更改角色：距离%d米，已标在地图上。',
     arrival_point = '出生点',

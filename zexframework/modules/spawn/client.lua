@@ -15,8 +15,8 @@ local function comeDown(c)
   FreezeEntityPosition(ped, true)
   RenderScriptCams(true, false, 0, true, true)
   local ok, err = pcall(function()
-    local stop = GetGameTimer() + 200000   -- the first view counts when the loading screen is gone. It can wait for the character
-    while SixM.IsLoadingScreenShown and SixM.IsLoadingScreenShown() and GetGameTimer() < stop do Wait(50) end
+    -- The first view counts when the loading screen is gone. On a slow disk that takes many minutes: no limit here.
+    while SixM.IsLoadingScreenShown and SixM.IsLoadingScreenShown() do Wait(50) end
     local view = math.max(0, math.floor((c.seconds * 1000 - (#steps - 1) * (JUMP + SETTLE)) / #steps))
     Wait(view)
     for i = 2, #steps do
@@ -43,6 +43,8 @@ end
 -- While loading, ZexM puts the player at the point it received. In the world, they are moved.
 -- p.safe: p is in the air. A ZexM with SetArrivalPointInAir looks for the ground below, and takes p.start if there is none.
 -- An older one gets p.safe, the last ground they had.
+-- p.check: p is low, a metro or under the map. ZexM keeps it if there is a ground just below, else it takes p.start. Never the search
+-- of p.safe: any ground under the sea level is the bottom of the sea for it, and they would leave the metro.
 local function place(p)
   local to = p.safe or p
   if ZEX.InWorld() or not SixMSetArrivalPoint then
@@ -51,6 +53,7 @@ local function place(p)
     SetEntityCoords(ped, to.x, to.y, to.z, false, false, false, false)
     SetEntityHeading(ped, to.h or 0.0)
     if ZEX.HoldForGround(from, to) then ZEX.WaitForGround() end
+    if p.check and ZEX.GroundBelow(to) == false then TriggerServerEvent('zex:noGround') end
   else
     local s = p.start or p
     if p.safe and SixM.SetArrivalPointInAir and SixM.SetArrivalPointInAir(p.x, p.y, p.z, p.h or 0.0, s.x, s.y, s.z, s.h or 0.0) then return end

@@ -43,10 +43,20 @@ function actions.god(on)
   local ped = PlayerPedId()
   SetEntityInvincible(ped, invincible)
   ZEX.Notify(T(invincible and 'god_on' or 'god_off'))
-  -- The character changes after a death or with the model: the setting is put on the new one.
+  -- At each image, only while /god is on: put on the new character after a death or another model, and put back when another
+  -- script turned it off. Never on someone who is dying: KillPlayer takes it off for that, and their health reads 1 until the
+  -- game counts them dead. After two seconds, 1 is only a low health.
+  local since
   while invincible do
-    Wait(1000)
-    if invincible and PlayerPedId() ~= ped then ped = PlayerPedId(); SetEntityInvincible(ped, true) end
+    Wait(0)
+    local now = PlayerPedId()
+    local off = GetPlayerInvincible and not GetPlayerInvincible(PlayerId())
+    since = off and (since or GetGameTimer()) or nil
+    local health = off and GetEntityHealth(now) or 0
+    if invincible and (now ~= ped or health > 1 or health > 0 and GetGameTimer() - since > 2000) then
+      ped = now
+      SetEntityInvincible(ped, true)
+    end
   end
 end
 
@@ -73,7 +83,11 @@ function actions.freeze(on)
   keep(function() return frozen end, function() hold(true) end)
 end
 
-function actions.kill() SetEntityHealth(PlayerPedId(), 0) end
+-- With /god on, the game heals them at each image: it is taken off first, as KillPlayer does, and /god puts it back once they are up.
+function actions.kill()
+  if invincible then SetEntityInvincible(PlayerPedId(), false) end
+  SetEntityHealth(PlayerPedId(), 0)
+end
 
 local function ghost(who, yes)
   SetEntityVisible(who, not yes, false)

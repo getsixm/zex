@@ -1,5 +1,6 @@
 -- Doors and garage doors with zex_target: hold Alt, aim at the dot, open or close. The same for everyone: the server decides.
--- Two lines of config.cfg turn it on: set 6m_garages_alt 1, set 6m_portes_alt 1. At 0, nothing runs here.
+-- Two lines of config.cfg turn it on for the doors of the game: set 6m_garages_alt 1, set 6m_portes_alt 1.
+-- The doors of a map added by a resource always open this way: nothing else opens them.
 local NEAR, REACH = 8.0, 3.0   -- metres: the dot is there; the choice is there
 local spots = {}               -- number of the door → { target, garage, at, door }
 
@@ -32,10 +33,11 @@ if SixM and SixM.GetDoors and SixM.GetDoor then
   CreateThread(function()
     while true do
       local garages, doors, seen = on('6m_garages_alt'), on('6m_portes_alt'), {}
-      if (garages or doors) and ZEX.HasTarget() and not IsPedInAnyVehicle(PlayerPedId(), false) then
+      local maps = SixM.HasMapDoors and SixM.HasMapDoors()
+      if (garages or doors or maps) and ZEX.HasTarget() and not IsPedInAnyVehicle(PlayerPedId(), false) then
         for _, d in ipairs(SixM.GetDoors(NEAR) or {}) do
           -- One dot for a double door: the half with the smallest number.
-          local wanted = d.garage and garages or not d.garage and doors and not (d.pair and d.pair < d.number)
+          local wanted = d.garage and garages or not d.garage and (doors or d.map) and not (d.pair and d.pair < d.number)
           if wanted then
             seen[d.number] = true
             if spots[d.number] then spots[d.number].door = d else add(d) end

@@ -469,6 +469,7 @@ return {
     why_ground = 'Terlalu banyak barang di tanah',
     why_busy = 'Seseorang sedang menggeledahnya',
     why_refused = 'Ini tidak bisa ditaruh di sini',
+    no_phone = 'Ponsel tidak diaktifkan di server ini',
     why_does_not_fit = 'Tidak cocok dengan yang kamu pakai',
     key_window = 'Buka inventaris',
     key_quick = 'Akses cepat %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Perbaiki',
     clean = 'Bersihkan',
     engine = 'Nyalakan atau matikan mesin',
+    window = 'Turunkan atau naikkan jendelamu',
     give = 'Beri',
     cuff = 'Borgol',
     uncuff = 'Lepas borgol',
@@ -566,6 +568,14 @@ return {
     not_now = 'Kamu tidak bisa melakukannya sekarang',
     no_room = 'Tempat tidak cukup',
     no_money = 'Uangmu tidak cukup',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interior dimatikan di server ini: tambahkan "set 6m_interieurs 1" ke konfigurasinya.',
+    unknown = 'Interior tidak dikenal: %s',
+    found = 'Interior ditemukan: %d dari %d',
+    not_kept = 'Versi ini tidak bisa menyimpan interior di memori: interior dimuat saat kamu dekat.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Layar pembuatan karakter belum bisa ditampilkan di PC ini. Kamu bermain dengan karakter sementara, tidak ada yang disimpan. Untuk membuat karaktermu: /%s, atau masuk lagi.',
     arrival_clothes = 'Game tidak memakaikan pakaianmu. Pakaianmu tidak hilang. Coba lagi.',
     clothes_not_read = 'Pakaianmu belum terbaca semua. Tunggu sebentar, lalu simpan lagi.',
+    clothes_too_many = 'Pakaian ini punya %d bagian, paling banyak %d. Pakaian sebelumnya tetap disimpan: lepas beberapa, lalu simpan lagi.',
     get_up = 'Bangun dan keluar dari kendaraanmu dulu.',
     only_at_start = 'Ubah karaktermu di titik kedatangan: %d m dari sini, kini ada di petamu.',
     arrival_point = 'Titik kedatangan',

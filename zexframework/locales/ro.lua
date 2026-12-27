@@ -469,6 +469,7 @@ return {
     why_ground = 'Prea multe obiecte pe jos',
     why_busy = 'Cineva îl caută deja',
     why_refused = 'Asta nu poate fi pusă aici',
+    no_phone = 'Telefonul nu este activat pe acest server',
     why_does_not_fit = 'Nu se potrivește cu ce porți',
     key_window = 'Deschide inventarul',
     key_quick = 'Acces rapid %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Repară',
     clean = 'Curăță',
     engine = 'Pornește sau oprește motorul',
+    window = 'Coboară sau ridică geamul tău',
     give = 'Dă',
     cuff = 'Pune cătușele',
     uncuff = 'Scoate cătușele',
@@ -566,6 +568,14 @@ return {
     not_now = 'Nu poți face asta acum',
     no_room = 'Nu este destul loc',
     no_money = 'Nu ai destui bani',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interioarele sunt oprite pe acest server: adaugă „set 6m_interieurs 1” în configurație.',
+    unknown = 'Interior necunoscut: %s',
+    found = 'Interioare găsite: %d din %d',
+    not_kept = 'Această versiune nu poate păstra interioarele în memorie: se încarcă atunci când ești aproape.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Ecranul de creare a personajului nu poate fi afișat acum pe acest PC. Joci cu un personaj provizoriu, nu se salvează nimic. Ca să îl creezi pe al tău: /%s, sau intră din nou.',
     arrival_clothes = 'Jocul nu ți-a pus hainele. Nu sunt pierdute. Încearcă din nou.',
     clothes_not_read = 'Hainele tale nu sunt încă citite toate. Așteaptă puțin, apoi salvează din nou.',
+    clothes_too_many = 'Ținuta aceasta are %d piese, iar maximul este %d. Cea dinainte este păstrată: scoate câteva, apoi salvează din nou.',
     get_up = 'Mai întâi ridică-te și ieși din vehicul.',
     only_at_start = 'Schimbă-ți personajul la punctul de sosire: la %d m, acum pe harta ta.',
     arrival_point = 'Punctul de sosire',

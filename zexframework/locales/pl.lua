@@ -469,6 +469,7 @@ return {
     why_ground = 'Za dużo przedmiotów na ziemi',
     why_busy = 'Ktoś już to przeszukuje',
     why_refused = 'Tego nie można tu włożyć',
+    no_phone = 'Telefon nie jest włączony na tym serwerze',
     why_does_not_fit = 'To nie pasuje do tego, co masz na sobie',
     key_window = 'Otwórz ekwipunek',
     key_quick = 'Szybki dostęp %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Napraw',
     clean = 'Wyczyść',
     engine = 'Włącz lub wyłącz silnik',
+    window = 'Opuść lub podnieś swoją szybę',
     give = 'Daj',
     cuff = 'Zakuj w kajdanki',
     uncuff = 'Zdejmij kajdanki',
@@ -566,6 +568,14 @@ return {
     not_now = 'Teraz nie można tego zrobić',
     no_room = 'Za mało miejsca',
     no_money = 'Nie masz dość pieniędzy',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Wnętrza są wyłączone na tym serwerze: dodaj „set 6m_interieurs 1” do konfiguracji.',
+    unknown = 'Nieznane wnętrze: %s',
+    found = 'Znalezione wnętrza: %d z %d',
+    not_kept = 'Ta wersja nie potrafi trzymać wnętrz w pamięci: ładują się, gdy jesteś blisko.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Ekranu tworzenia postaci nie da się teraz wyświetlić na tym komputerze. Grasz tymczasową postacią, nic nie jest zapisywane. Swoją stworzysz przez /%s albo wejdź ponownie.',
     arrival_clothes = 'Gra nie założyła twoich ubrań. Nie przepadły. Spróbuj ponownie.',
     clothes_not_read = 'Twoje ubrania nie są jeszcze w całości odczytane. Poczekaj chwilę i zapisz ponownie.',
+    clothes_too_many = 'Ten strój ma %d elementów, a najwięcej może mieć %d. Poprzedni zostaje: zdejmij kilka i zapisz ponownie.',
     get_up = 'Najpierw wstań i wysiądź z pojazdu.',
     only_at_start = 'Idź do punktu przybycia, aby zmienić postać: jest %d m stąd i widać go teraz na mapie.',
     arrival_point = 'Punkt przybycia',

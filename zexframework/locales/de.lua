@@ -469,6 +469,7 @@ return {
     why_ground = 'Zu viele Gegenstände am Boden',
     why_busy = 'Jemand durchsucht sie gerade',
     why_refused = 'Das kann nicht hierhin',
+    no_phone = 'Das Handy ist auf diesem Server nicht aktiviert',
     why_does_not_fit = 'Das passt nicht zu dem, was du trägst',
     key_window = 'Inventar öffnen',
     key_quick = 'Schnellzugriff %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Reparieren',
     clean = 'Reinigen',
     engine = 'Motor an- oder ausschalten',
+    window = 'Dein Fenster öffnen oder schließen',
     give = 'Geben',
     cuff = 'Handschellen anlegen',
     uncuff = 'Handschellen abnehmen',
@@ -566,6 +568,14 @@ return {
     not_now = 'Das geht gerade nicht',
     no_room = 'Nicht genug Platz',
     no_money = 'Du hast nicht genug Geld',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Innenräume sind auf diesem Server ausgeschaltet: „set 6m_interieurs 1“ in die Konfiguration schreiben.',
+    unknown = 'Unbekannter Innenraum: %s',
+    found = 'Gefundene Innenräume: %d von %d',
+    not_kept = 'Diese Version kann Innenräume nicht im Speicher halten: Sie laden, wenn du in der Nähe bist.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Der Bildschirm zur Charaktererstellung kann auf diesem PC gerade nicht angezeigt werden. Du spielst mit einem vorläufigen Charakter, nichts wird gespeichert. Deinen erstellst du mit /%s oder beim nächsten Beitritt.',
     arrival_clothes = 'Das Spiel hat deine Kleidung nicht angezogen. Sie ist nicht verloren. Versuch es noch mal.',
     clothes_not_read = 'Deine Kleidung ist noch nicht ganz gelesen. Warte kurz und speichere dann noch mal.',
+    clothes_too_many = 'Dieses Outfit hat %d Teile, höchstens %d sind erlaubt. Das vorige bleibt erhalten: Nimm ein paar ab und speichere dann noch mal.',
     get_up = 'Steh zuerst auf und verlass dein Fahrzeug.',
     only_at_start = 'Ändere deinen Charakter am Ankunftspunkt: %d m entfernt, jetzt auf der Karte.',
     arrival_point = 'Ankunftspunkt',

@@ -280,6 +280,7 @@ add('unstuck', function(src, args)
       remember(here)
       ZEX.LeaveInstance(here)
       ZEX.Teleport(here, start.x, start.y, start.z, start.h)
+      ZEX.Death.Moved(here, start)
       ok = true
     elseif here and ZEX.ToStart then
       ZEX.LeaveInstance(here)

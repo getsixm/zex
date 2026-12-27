@@ -469,6 +469,7 @@ return {
     why_ground = 'Der ligger for mange ting på jorden',
     why_busy = 'Nogen er allerede i gang med den',
     why_refused = 'Det kan ikke lægges her',
+    no_phone = 'Telefonen er ikke slået til på denne server',
     why_does_not_fit = 'Det passer ikke til det, du har på',
     key_window = 'Åbn inventaret',
     key_quick = 'Hurtig adgang %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Reparer',
     clean = 'Rengør',
     engine = 'Tænd eller sluk motoren',
+    window = 'Rul din rude ned eller op',
     give = 'Giv',
     cuff = 'Læg i håndjern',
     uncuff = 'Fjern håndjernene',
@@ -566,6 +568,14 @@ return {
     not_now = 'Det kan du ikke lige nu',
     no_room = 'Ikke plads nok',
     no_money = 'Du har ikke penge nok',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Interiører er slået fra på denne server: tilføj "set 6m_interieurs 1" til konfigurationen.',
+    unknown = 'Ukendt interiør: %s',
+    found = 'Fundne interiører: %d af %d',
+    not_kept = 'Denne version kan ikke holde interiører i hukommelsen: de indlæses, når du er tæt på.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Skærmen til at skabe figuren kan ikke vises på denne pc lige nu. Du spiller med en midlertidig figur, intet gemmes. Lav din egen med /%s, eller tilslut igen.',
     arrival_clothes = 'Spillet gav dig ikke dit tøj på. Det er ikke tabt. Prøv igen.',
     clothes_not_read = 'Alt dit tøj er ikke læst endnu. Vent et øjeblik, og gem så igen.',
+    clothes_too_many = 'Dette outfit har %d dele, og %d er det højeste. Det forrige er beholdt: tag nogle af, og gem så igen.',
     get_up = 'Rejs dig, og stig ud af køretøjet først.',
     only_at_start = 'Gå til ankomststedet for at ændre din karakter: det er %d m væk og vises nu på dit kort.',
     arrival_point = 'Ankomststed',

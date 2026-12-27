@@ -62,6 +62,7 @@ Each one works alone, with only what is in the second column. Nothing is asked f
 | `zex_inventory` | `zexframework` | `zex_target` or `zex_interact`: the items on the ground and the trunk |
 | `zex_proximity` | nothing | `zex_hud`: its microphone. `zex_notify`, else `chat`: its messages |
 | `zex_phone` | nothing | |
+| `zex_ipl` | `zexframework` | off: it also needs `set 6m_interieurs 1` in config.cfg |
 
 ### Use your own system
 
@@ -155,6 +156,8 @@ They all have a good value. To change one, add a line in `config.lua`.
 | `Config.Vehicles.Banned = {}` | vehicles nobody can have, by the name of `/car`: `{ 'rhino', 'lazer' }`. `/car` refuses them; made by another script, they are removed at once, and the people inside get out |
 | `Config.Vehicles.PerPlayer = 0` | the most vehicles each player can have out: above, their oldest empty one goes, never with somebody less than 40 m away. `0`: no limit |
 | `Config.Vehicles.CleanEvery = 0` | minutes between two removals of the empty vehicles, announced 1 minute before, then 10 seconds before. `0`: never. Like `PerPlayer`, it never takes a vehicle linked in `zex_vehicles`, nor one made by a script of the server |
+| `Config.Vehicles.Keep = {}` | vehicles that `PerPlayer` and `CleanEvery` never remove nor count, by the name of `/car`, with their ready looks: `{ 'seashark', 'sedna', 'azure' }` for the jet skis. `/dv`, `/dvall` and `Banned` take them as any other |
+| `Config.Vehicles.KeepMax = 60` | above this number of vehicles of `Keep` on the server, the oldest empty ones go, never with somebody less than 40 m away. `0`: no limit |
 | `Config.BringPerSecond = 2` | how many players `/bringall` moves each second |
 | `Config.VehicleDays = 30` | at the start of the server, the trunk and the glovebox of a vehicle ZEX does not know are erased if nobody opened them for this number of days; `0`: never. The vehicles of `zex_vehicles` always keep theirs (see "Owned vehicles") |
 | `Config.GroundMinutes = 15` | how long a dropped item stays; `0`: until the server restarts |

@@ -469,6 +469,7 @@ return {
     why_ground = 'Há demasiados itens no chão',
     why_busy = 'Já está alguém a revistar',
     why_refused = 'Isto não pode ficar aqui',
+    no_phone = 'O telemóvel não está ativado neste servidor',
     why_does_not_fit = 'Não combina com o que tens vestido',
     key_window = 'Abrir o inventário',
     key_quick = 'Acesso rápido %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Reparar',
     clean = 'Limpar',
     engine = 'Ligar ou desligar o motor',
+    window = 'Baixar ou subir o teu vidro',
     give = 'Dar',
     cuff = 'Algemar',
     uncuff = 'Tirar as algemas',
@@ -566,6 +568,14 @@ return {
     not_now = 'Não podes fazer isto agora',
     no_room = 'Não há espaço suficiente',
     no_money = 'Não tens dinheiro suficiente',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Os interiores estão desligados neste servidor: junta «set 6m_interieurs 1» à configuração.',
+    unknown = 'Interior desconhecido: %s',
+    found = 'Interiores encontrados: %d de %d',
+    not_kept = 'Esta versão não consegue manter os interiores em memória: carregam quando estás perto.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Não é possível mostrar o ecrã de criação neste PC de momento. Estás a jogar com uma personagem provisória, nada é guardado. Para criares a tua: /%s, ou entra de novo.',
     arrival_clothes = 'O jogo não te vestiu a roupa. Não está perdida. Tenta de novo.',
     clothes_not_read = 'A tua roupa ainda não foi toda lida. Espera um momento e guarda de novo.',
+    clothes_too_many = 'Esta roupa tem %d peças, e o máximo é %d. A anterior foi mantida: tira algumas e guarda de novo.',
     get_up = 'Primeiro levanta-te e sai do veículo.',
     only_at_start = 'Muda a tua personagem no ponto de chegada: a %d m, agora no teu mapa.',
     arrival_point = 'Ponto de chegada',

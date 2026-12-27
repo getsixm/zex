@@ -469,6 +469,7 @@ return {
     why_ground = 'Maassa on liikaa tavaroita',
     why_busy = 'Joku tutkii sitä jo',
     why_refused = 'Tätä ei voi laittaa tähän',
+    no_phone = 'Puhelin ei ole käytössä tällä palvelimella',
     why_does_not_fit = 'Se ei sovi yhteen vaatteidesi kanssa',
     key_window = 'Avaa tavarat',
     key_quick = 'Pikavalinta %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Korjaa',
     clean = 'Puhdista',
     engine = 'Käynnistä tai sammuta moottori',
+    window = 'Avaa tai sulje ikkunasi',
     give = 'Anna',
     cuff = 'Laita käsirautoihin',
     uncuff = 'Poista käsiraudat',
@@ -566,6 +568,14 @@ return {
     not_now = 'Et voi tehdä tätä nyt',
     no_room = 'Ei tarpeeksi tilaa',
     no_money = 'Sinulla ei ole tarpeeksi rahaa',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'Sisätilat ovat pois päältä tällä palvelimella: lisää asetuksiin "set 6m_interieurs 1".',
+    unknown = 'Tuntematon sisätila: %s',
+    found = 'Löydetyt sisätilat: %d / %d',
+    not_kept = 'Tämä versio ei voi pitää sisätiloja muistissa: ne latautuvat, kun olet lähellä.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'Hahmonluontinäyttöä ei voi nyt näyttää tällä tietokoneella. Pelaat väliaikaisella hahmolla, mitään ei tallenneta. Luo omasi: /%s, tai liity uudelleen.',
     arrival_clothes = 'Peli ei pukenut vaatteitasi. Ne eivät ole kadonneet. Yritä uudelleen.',
     clothes_not_read = 'Kaikkia vaatteitasi ei ole vielä luettu. Odota hetki ja tallenna sitten uudelleen.',
+    clothes_too_many = 'Tässä asussa on %d osaa, ja enintään %d sallitaan. Edellinen asu säilyy: riisu muutama ja tallenna sitten uudelleen.',
     get_up = 'Nouse ensin ylös ja poistu ajoneuvosta.',
     only_at_start = 'Mene saapumispaikalle vaihtaaksesi hahmoasi: se on %d m päässä ja näkyy nyt kartallasi.',
     arrival_point = 'Saapumispaikka',

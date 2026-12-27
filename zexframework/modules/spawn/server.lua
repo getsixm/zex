@@ -36,7 +36,9 @@ function ZEX.ToStart(src)
   local p, s = ZEX.StartPoint(), ZEX.Players.Session(src)
   if s then
     s.record.position = ZEX.Copy(p)
+    s.fresh, s.solid, s.doubt = nil, nil, nil
     ZEX.Saving.Change(s.record)
+    ZEX.Death.Moved(src, p)   -- dead: else they would come back at the bad place the next time
   end
   SixM.AllowPlayerTeleport(src, p.x, p.y, p.z)
   TriggerClientEvent('zex:arrivalMoved', src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0 })
@@ -69,13 +71,21 @@ function ZEX.PlaceArrival(src, record)
   local p = dead or ZEX.Place(last) or start
   -- They left in the air: ZexM looks for the ground below. An older one: the last ground they had, else the arrival point.
   local safe = not dead and last and last.air and (ZEX.Place(last.ground) or start) or nil
+  -- Low, and nothing says if it has a ground: a metro, or under the map in an old record. ZexM looks for a ground just
+  -- below, and takes the arrival point if there is none. In the world, their game says it (zex:noGround).
+  local check = p ~= start and not safe and ZEX.Players.IsLow(p) or nil
+  if check then
+    local s = ZEX.Players.Session(src)
+    if s then s.doubt = true end
+    if dead then ZEX.Death.Check(src) end
+  end
   arrivals[src] = { at = p, start = p == start }
   local first = not record or record.isNew == true
   -- No character yet: the creation screen has its own camera, the arrival camera would only get in its way.
   local create = not dead and record and record.identity.dateofbirth == '' and ZEX.Provided('Character')
   local to = safe or p
   SixM.AllowPlayerTeleport(src, to.x, to.y, to.z)
-  TriggerClientEvent('zex:arrival', src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0, safe = safe, start = start, first = first, create = create or nil,
+  TriggerClientEvent('zex:arrival', src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0, safe = safe, check = check, start = start, first = first, create = create or nil,
     camera = not dead and not create and (Config.Camera == 'always' or Config.Camera == 'new' and first)
       and { steps = Config.CameraSteps, seconds = Config.CameraSeconds } or nil })
 end

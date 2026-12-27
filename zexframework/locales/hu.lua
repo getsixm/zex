@@ -469,6 +469,7 @@ return {
     why_ground = 'Túl sok tárgy van a földön',
     why_busy = 'Valaki már kutatja',
     why_refused = 'Ezt nem lehet ide tenni',
+    no_phone = 'A telefon nincs bekapcsolva ezen a szerveren',
     why_does_not_fit = 'Nem illik ahhoz, amit viselsz',
     key_window = 'Felszerelés megnyitása',
     key_quick = 'Gyors elérés %d',
@@ -490,6 +491,7 @@ return {
     repair = 'Javítás',
     clean = 'Tisztítás',
     engine = 'Motor be- vagy kikapcsolása',
+    window = 'Ablakod le- vagy felhúzása',
     give = 'Átadás',
     cuff = 'Megbilincselés',
     uncuff = 'Bilincs levétele',
@@ -566,6 +568,14 @@ return {
     not_now = 'Ezt most nem teheted',
     no_room = 'Nincs elég hely',
     no_money = 'Nincs elég pénzed',
+  },
+
+  -- zex_ipl: the interiors of the game, F8 only. %s: the name; %d: found, then asked
+  zex_ipl = {
+    engine_off = 'A belső terek ki vannak kapcsolva ezen a szerveren: add hozzá a beállításhoz: „set 6m_interieurs 1”.',
+    unknown = 'Ismeretlen belső tér: %s',
+    found = 'Talált belső terek: %d / %d',
+    not_kept = 'Ez a verzió nem tudja a memóriában tartani a belső tereket: akkor töltődnek be, ha a közelben vagy.',
   },
 
   -- zex_character: the creation of the character
@@ -792,6 +802,7 @@ return {
     page_off = 'A karakterkészítő képernyő most nem jeleníthető meg ezen a gépen. Ideiglenes karakterrel játszol, semmi sem kerül mentésre. A sajátodat így készítheted el: /%s, vagy csatlakozz újra.',
     arrival_clothes = 'A játék nem adta rád a ruháidat. Nem vesztek el. Próbáld újra.',
     clothes_not_read = 'Még nincs minden ruhád beolvasva. Várj egy kicsit, aztán mentsd el újra.',
+    clothes_too_many = 'Ennek az öltözetnek %d darabja van, legfeljebb %d lehet. Az előző megmarad: vegyél le néhányat, aztán mentsd el újra.',
     get_up = 'Előbb állj fel, és szállj ki a járműből.',
     only_at_start = 'A karakteredet az érkezési ponton módosíthatod: %d m-re, már a térképeden.',
     arrival_point = 'Érkezési pont',

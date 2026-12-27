@@ -144,7 +144,8 @@ local SHOWN = {
   -- the rest comes with the character; these clothes are named in the inventory too
   zex_character = { 'arrival_no_answer', 'hat', 'glasses', 'mask', 'necklace', 'top', 'vest', 'backpack', 'gloves', 'watch', 'ring', 'pants', 'socks', 'shoes' },
   zex_fuel = { '' },
-  zex_inventory = { 'window_', 'verb_', 'why_', 'key_window', 'key_quick', 'not_now', 'hands_tied', 'open_trunk', 'take_back', 'search', 'using', 'note_empty', 'in_hand', 'put_first', 'away_', 'vest_on_' },
+  zex_ipl = { '' },
+  zex_inventory = { 'window_', 'verb_', 'why_', 'key_window', 'key_quick', 'not_now', 'no_phone', 'unavailable', 'hands_tied', 'open_trunk', 'take_back', 'search', 'using', 'note_empty', 'in_hand', 'put_first', 'away_', 'vest_on_' },
 }
 local shown = {}
 for script, starts in pairs(SHOWN) do
