@@ -40,18 +40,18 @@ A server created with the ZexM launcher has them too. Each one has its own repos
 
 | Resource | What it does |
 |---|---|
-| [`zex_actions`](https://github.com/getsixm/zex_actions) | Alt on a player, a vehicle or an object: give, search, cuff, repair, sit, bank |
-| [`zex_character`](https://github.com/getsixm/zex_character) | character creation, clothes shops, barber |
-| [`zex_death`](https://github.com/getsixm/zex_death) | the death screen |
-| [`zex_fuel`](https://github.com/getsixm/zex_fuel) | fuel and pumps |
-| [`zex_hud`](https://github.com/getsixm/zex_hud) | money, job, health, hunger and voice on screen |
-| [`zex_interact`](https://github.com/getsixm/zex_interact) | the key prompts |
-| [`zex_inventory`](https://github.com/getsixm/zex_inventory) | the inventory, items and weapons |
-| [`zex_notify`](https://github.com/getsixm/zex_notify) | the notifications |
-| [`zex_phone`](https://github.com/getsixm/zex_phone) | a small phone, off by default |
-| [`zex_proximity`](https://github.com/getsixm/zex_proximity) | the voice |
-| [`zex_speedo`](https://github.com/getsixm/zex_speedo) | the speedometer |
-| [`zex_target`](https://github.com/getsixm/zex_target) | the Alt eye |
+| [`zex_actions`](https://github.com/getzexm/zex_actions) | Alt on a player, a vehicle or an object: give, search, cuff, repair, sit, bank |
+| [`zex_character`](https://github.com/getzexm/zex_character) | character creation, clothes shops, barber |
+| [`zex_death`](https://github.com/getzexm/zex_death) | the death screen |
+| [`zex_fuel`](https://github.com/getzexm/zex_fuel) | fuel and pumps |
+| [`zex_hud`](https://github.com/getzexm/zex_hud) | money, job, health, hunger and voice on screen |
+| [`zex_interact`](https://github.com/getzexm/zex_interact) | the key prompts |
+| [`zex_inventory`](https://github.com/getzexm/zex_inventory) | the inventory, items and weapons |
+| [`zex_notify`](https://github.com/getzexm/zex_notify) | the notifications |
+| [`zex_phone`](https://github.com/getzexm/zex_phone) | a small phone, off by default |
+| [`zex_proximity`](https://github.com/getzexm/zex_proximity) | the voice |
+| [`zex_speedo`](https://github.com/getzexm/zex_speedo) | the speedometer |
+| [`zex_target`](https://github.com/getzexm/zex_target) | the Alt eye |
 
 ## What changed
 
